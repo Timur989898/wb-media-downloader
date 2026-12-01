@@ -26,12 +26,17 @@ type DownloadFilesOptions = {
   cache?: BlobStore | undefined;
   onProgress?: ((progress: DownloadProgress) => void) | undefined;
   progressIntervalMs?: number;
+  /**
+   * Cancel the remaining downloads after the first failure (once retries are exhausted) and
+   * reject with it: for results that are useless when incomplete, like video segments.
+   */
+  stopOnError?: boolean;
 };
 
 /**
  * Downloads files in parallel with retries, optional caching and aggregated progress.
  * Resolves with one outcome per task in input order, so callers decide what a partial
- * failure means. Rejects only when `signal` is aborted.
+ * failure means. Rejects when `signal` is aborted, or with the first failure if `stopOnError`.
  */
 export async function downloadFiles(
   tasks: readonly DownloadTask[],
@@ -43,19 +48,23 @@ export async function downloadFiles(
     cache,
     onProgress,
     progressIntervalMs = 100,
+    stopOnError = false,
   }: DownloadFilesOptions = {},
 ): Promise<PromiseSettledResult<Blob>[]> {
   const progress = createProgressTracker(tasks.length, onProgress, progressIntervalMs);
   const cacheWrites: Promise<unknown>[] = [];
+  // Aborted with the first failure when `stopOnError` is set; also follows the caller's signal.
+  const failFast = new AbortController();
+  const abortSignal = signal ? AbortSignal.any([signal, failFast.signal]) : failFast.signal;
 
   const fetchWithRetries = (url: string, index: number) =>
     retry(
       () =>
         fetchBlob(url, {
-          signal,
+          signal: abortSignal,
           onProgress: (loaded, size) => progress.loading(index, loaded, size),
         }),
-      { retries, baseDelayMs: retryDelayMs, signal, shouldRetry: isRetryableError },
+      { retries, baseDelayMs: retryDelayMs, signal: abortSignal, shouldRetry: isRetryableError },
     );
 
   const fetchFirstAvailable = async (urls: DownloadTask['urls'], index: number) => {
@@ -86,12 +95,13 @@ export async function downloadFiles(
       return blob;
     } catch (error) {
       progress.failed(index);
+      if (stopOnError) failFast.abort(error);
       throw error;
     }
   };
 
   try {
-    const results = await mapWithConcurrency(tasks, concurrency, download, signal);
+    const results = await mapWithConcurrency(tasks, concurrency, download, abortSignal);
     // Callers may read the cache right after (e.g. its size), so let the writes land first.
     await Promise.all(cacheWrites);
     progress.flush();

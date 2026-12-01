@@ -135,6 +135,24 @@ describe('downloadFiles', () => {
     });
   });
 
+  it('with stopOnError, cancels the rest and rejects with the first failure', async () => {
+    const fetchMock = mockFetch(async (url, init) => {
+      if (url.endsWith('1.webp')) return new Response(null, { status: 404 });
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      init?.signal?.throwIfAborted();
+      return streamedResponse([url]);
+    });
+
+    const error = await downloadFiles(urls(10), {
+      concurrency: 2,
+      stopOnError: true,
+      ...fast,
+    }).catch((reason: unknown) => reason);
+
+    expect(error).toMatchObject({ name: 'HttpError', status: 404 });
+    expect(fetchMock.mock.calls.length).toBeLessThan(10);
+  });
+
   it('rejects with an AbortError when cancelled', async () => {
     const controller = new AbortController();
     mockFetch((_, init) => {
