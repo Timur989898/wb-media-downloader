@@ -25,13 +25,20 @@ export function streamedResponse(
   );
 }
 
+const toUrl = (input: RequestInfo | URL) =>
+  input instanceof Request ? input.url : input.toString();
+
 /** Replaces global fetch with a mock answering by URL. */
 export function mockFetch(
   respond: (url: string, init?: RequestInit) => Response | Promise<Response>,
 ) {
   const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
-    Promise.resolve(respond(input instanceof Request ? input.url : input.toString(), init)),
+    Promise.resolve(respond(toUrl(input), init)),
   );
   vi.stubGlobal('fetch', fetchMock);
-  return fetchMock;
+
+  return Object.assign(fetchMock, {
+    /** URLs requested so far, in order. */
+    requestedUrls: () => fetchMock.mock.calls.map(([input]) => toUrl(input)),
+  });
 }
