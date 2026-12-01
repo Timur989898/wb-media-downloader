@@ -2,9 +2,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { isAbortError } from '@/shared/lib/async';
+import { mockFetch, streamedResponse } from '@/shared/lib/test';
 
 import { type BlobStore, downloadFiles } from './download-files';
-import { mockFetch, streamedResponse } from './test-utils';
 
 const fast = { retryDelayMs: 1 };
 const urls = (count: number) =>

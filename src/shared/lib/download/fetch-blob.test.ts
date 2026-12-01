@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 
+import { mockFetch, streamedResponse } from '@/shared/lib/test';
+
 import { HttpError } from './errors';
 import { fetchBlob } from './fetch-blob';
-import { mockFetch, streamedResponse } from './test-utils';
 
 describe('fetchBlob', () => {
   it('returns the body as a typed blob', async () => {
