@@ -5,7 +5,7 @@ type RetryOptions = {
   retries: number;
   baseDelayMs?: number;
   maxDelayMs?: number;
-  signal?: AbortSignal;
+  signal?: AbortSignal | undefined;
   /** Return false for errors that won't go away on their own (e.g. HTTP 404). */
   shouldRetry?: (error: unknown) => boolean;
   /** Injectable for deterministic tests. */
