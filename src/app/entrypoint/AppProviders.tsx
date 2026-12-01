@@ -1,10 +1,10 @@
 import { lazy, type ReactNode, Suspense } from 'react';
 import { MantineProvider } from '@mantine/core';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 
 import { theme } from '@/shared/ui';
 
-import { queryClient } from '../server-state';
+import { persistOptions, queryClient } from '../server-state';
 
 // Dev-only: the dynamic import is dead code in production builds and gets dropped entirely.
 const ReactQueryDevtools = import.meta.env.DEV
@@ -20,14 +20,14 @@ type AppProvidersProps = {
 export function AppProviders({ children }: AppProvidersProps) {
   return (
     <MantineProvider theme={theme} defaultColorScheme="auto">
-      <QueryClientProvider client={queryClient}>
+      <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
         {children}
         {ReactQueryDevtools && (
           <Suspense fallback={null}>
             <ReactQueryDevtools buttonPosition="bottom-left" />
           </Suspense>
         )}
-      </QueryClientProvider>
+      </PersistQueryClientProvider>
     </MantineProvider>
   );
 }
