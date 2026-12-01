@@ -8,7 +8,7 @@ import { type BlobStore, downloadFiles } from './download-files';
 
 const fast = { retryDelayMs: 1 };
 const urls = (count: number) =>
-  Array.from({ length: count }, (_, index) => ({ url: `https://cdn/${index}.webp` }));
+  Array.from({ length: count }, (_, index) => ({ urls: [`https://cdn/${index}.webp`] as const }));
 
 const texts = (results: PromiseSettledResult<Blob>[]) =>
   Promise.all(
@@ -44,7 +44,7 @@ describe('downloadFiles', () => {
     const results = await downloadFiles(urls(5), { concurrency: 2, ...fast });
 
     expect(maxInFlight).toBe(2);
-    await expect(texts(results)).resolves.toEqual(urls(5).map(({ url }) => url));
+    await expect(texts(results)).resolves.toEqual(urls(5).map(({ urls: [url] }) => url));
   });
 
   it('retries transient failures but not permanent ones', async () => {
@@ -69,9 +69,9 @@ describe('downloadFiles', () => {
 
     const results = await downloadFiles(
       [
-        { url: 'https://cdn/0.webp', cacheKey: 'photo-0' },
-        { url: 'https://cdn/1.webp', cacheKey: 'photo-1' },
-        { url: 'https://cdn/segment.ts' },
+        { urls: ['https://cdn/0.webp'], cacheKey: 'photo-0' },
+        { urls: ['https://cdn/1.webp'], cacheKey: 'photo-1' },
+        { urls: ['https://cdn/segment.ts'] },
       ],
       { cache: store, ...fast },
     );
@@ -99,6 +99,39 @@ describe('downloadFiles', () => {
       failed: 1,
       loadedBytes: 10,
       fraction: 1,
+    });
+  });
+
+  it('falls back to the next URL when one is missing, but not on other errors', async () => {
+    const fetchMock = mockFetch((url) => {
+      if (url.includes('/hq/')) return new Response(null, { status: 404 });
+      if (url.includes('/broken/')) return new Response(null, { status: 403 });
+      return streamedResponse([url]);
+    });
+
+    const [fallback, failed] = await downloadFiles(
+      [
+        { urls: ['https://cdn/hq/1.webp', 'https://cdn/big/1.webp'] },
+        { urls: ['https://cdn/broken/2.webp', 'https://cdn/big/2.webp'] },
+      ],
+      fast,
+    );
+
+    expect(fallback?.status === 'fulfilled' && (await fallback.value.text())).toBe(
+      'https://cdn/big/1.webp',
+    );
+    expect(failed).toMatchObject({ status: 'rejected', reason: { status: 403 } });
+    expect(fetchMock.requestedUrls()).not.toContain('https://cdn/big/2.webp');
+  });
+
+  it('reports the last 404 when no URL is available', async () => {
+    mockFetch(() => new Response(null, { status: 404 }));
+
+    const [result] = await downloadFiles([{ urls: ['https://cdn/a', 'https://cdn/b'] }], fast);
+
+    expect(result).toMatchObject({
+      status: 'rejected',
+      reason: { status: 404, url: 'https://cdn/b' },
     });
   });
 

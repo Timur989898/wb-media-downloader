@@ -1,11 +1,12 @@
 import { mapWithConcurrency, retry } from '@/shared/lib/async';
 
-import { isRetryableError } from './errors';
+import { HttpError, isRetryableError } from './errors';
 import { fetchBlob } from './fetch-blob';
 import { createProgressTracker, type DownloadProgress } from './progress';
 
 export type DownloadTask = {
-  url: string;
+  /** Tried in order: the next one is a fallback when the previous answers 404. */
+  urls: readonly [string, ...string[]];
   /** Key in the blob cache; omit to always go to the network (e.g. video segments). */
   cacheKey?: string;
 };
@@ -47,7 +48,30 @@ export async function downloadFiles(
   const progress = createProgressTracker(tasks.length, onProgress, progressIntervalMs);
   const cacheWrites: Promise<unknown>[] = [];
 
-  const download = async ({ url, cacheKey }: DownloadTask, index: number) => {
+  const fetchWithRetries = (url: string, index: number) =>
+    retry(
+      () =>
+        fetchBlob(url, {
+          signal,
+          onProgress: (loaded, size) => progress.loading(index, loaded, size),
+        }),
+      { retries, baseDelayMs: retryDelayMs, signal, shouldRetry: isRetryableError },
+    );
+
+  const fetchFirstAvailable = async (urls: DownloadTask['urls'], index: number) => {
+    let notFound: unknown;
+    for (const url of urls) {
+      try {
+        return await fetchWithRetries(url, index);
+      } catch (error) {
+        if (!(error instanceof HttpError && error.status === 404)) throw error;
+        notFound = error;
+      }
+    }
+    throw notFound;
+  };
+
+  const download = async ({ urls, cacheKey }: DownloadTask, index: number) => {
     try {
       const cached = cacheKey === undefined ? undefined : await cache?.get(cacheKey);
       if (cached) {
@@ -55,14 +79,7 @@ export async function downloadFiles(
         return cached;
       }
 
-      const blob = await retry(
-        () =>
-          fetchBlob(url, {
-            signal,
-            onProgress: (loaded, size) => progress.loading(index, loaded, size),
-          }),
-        { retries, baseDelayMs: retryDelayMs, signal, shouldRetry: isRetryableError },
-      );
+      const blob = await fetchFirstAvailable(urls, index);
       progress.completed(index, blob.size);
       // Written in the background so caching never slows the downloads down.
       if (cacheKey !== undefined && cache) cacheWrites.push(cache.set(cacheKey, blob));
