@@ -27,5 +27,7 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "vitest.setup.ts"]
+  "include": ["src"],
+  // Tests and test helpers run in Node/jsdom and are checked by tsconfig.test.json.
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/shared/lib/test"]
 }
