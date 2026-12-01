@@ -2,3 +2,4 @@ export { type BlobStore, downloadFiles, type DownloadTask } from './download-fil
 export { HttpError, isRetryableError } from './errors';
 export { fetchBlob } from './fetch-blob';
 export type { DownloadProgress } from './progress';
+export { saveFile } from './save-file';
