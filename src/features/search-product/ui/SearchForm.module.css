@@ -1,0 +1,17 @@
+.row {
+  display: flex;
+  gap: var(--mantine-spacing-sm);
+  align-items: flex-start;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: $mantine-breakpoint-xs) {
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

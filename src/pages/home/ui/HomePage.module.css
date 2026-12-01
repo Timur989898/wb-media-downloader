@@ -16,3 +16,9 @@
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
+
+.search {
+  width: 100%;
+  max-width: 640px;
+  text-align: start;
+}
