@@ -18,5 +18,6 @@ export default defineConfig({
     globals: false,
     setupFiles: ['./vitest.setup.ts'],
     restoreMocks: true,
+    unstubGlobals: true,
   },
 });
