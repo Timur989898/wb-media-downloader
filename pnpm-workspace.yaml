@@ -1,0 +1,4 @@
+peerDependencyRules:
+  allowedVersions:
+    # steiger-plugin -> tsconfck declares typescript ^5, works fine with 6.x
+    tsconfck>typescript: '6'
