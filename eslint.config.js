@@ -67,5 +67,14 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
 
+  {
+    files: ['**/*.test.{ts,tsx}', 'vitest.setup.ts'],
+    rules: {
+      // RTL queries and mocks make these noisy in tests without adding safety
+      '@typescript-eslint/no-non-null-assertion': 'off',
+      '@typescript-eslint/no-empty-function': 'off',
+    },
+  },
+
   prettier,
 );
