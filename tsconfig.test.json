@@ -5,6 +5,12 @@
     // Tests may use Node APIs (e.g. reading binary fixtures); app code may not.
     "types": ["vite/client", "node"]
   },
-  "include": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/shared/lib/test", "vitest.setup.ts"],
+  "include": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/**/*.d.ts",
+    "src/shared/lib/test",
+    "vitest.setup.ts"
+  ],
   "exclude": []
 }
