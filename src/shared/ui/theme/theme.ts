@@ -1,4 +1,4 @@
-import { createTheme, type MantineColorsTuple } from '@mantine/core';
+import { Badge, createTheme, type MantineColorsTuple } from '@mantine/core';
 
 const brand: MantineColorsTuple = [
   '#f5ecff',
@@ -21,5 +21,9 @@ export const theme = createTheme({
   cursorType: 'pointer',
   headings: {
     fontWeight: '700',
+  },
+  components: {
+    // Mantine badges are uppercase by default, which reads as shouting in Russian UI copy.
+    Badge: Badge.extend({ defaultProps: { tt: 'none' } }),
   },
 });

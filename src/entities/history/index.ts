@@ -7,3 +7,4 @@ export {
   useRemoveHistoryEntry,
 } from './model/history-queries';
 export type { HistoryEntry, HistoryRecord } from './model/types';
+export { HistoryCard } from './ui/HistoryCard';

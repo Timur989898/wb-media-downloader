@@ -1,0 +1,66 @@
+import { Badge, CloseButton, Group, Text, ThemeIcon, UnstyledButton } from '@mantine/core';
+import { IconPhoto, IconVideo } from '@tabler/icons-react';
+
+import { formatDateTime, formatRelativeTime } from '@/shared/lib/format';
+
+import type { HistoryEntry } from '../model/types';
+import classes from './HistoryCard.module.css';
+
+type HistoryCardProps = {
+  entry: HistoryEntry;
+  onOpen: (nm: number) => void;
+  onRemove: (nm: number) => void;
+};
+
+export function HistoryCard({ entry, onOpen, onRemove }: HistoryCardProps) {
+  const title = entry.title ?? `Товар ${entry.nm}`;
+
+  return (
+    <div className={classes.card}>
+      <UnstyledButton className={classes.open} onClick={() => onOpen(entry.nm)}>
+        <ThemeIcon size={48} radius="md" variant="light" aria-hidden>
+          <IconPhoto size={24} stroke={1.5} />
+        </ThemeIcon>
+
+        <div className={classes.body}>
+          <Text fw={600} size="sm" lineClamp={2}>
+            {title}
+          </Text>
+          <Text size="xs" c="dimmed" truncate>
+            {entry.brand && `${entry.brand} · `}арт. {entry.nm}
+          </Text>
+          <Group gap={6} mt={8}>
+            <Badge size="sm" variant="light" color="gray" leftSection={<IconPhoto size={12} />}>
+              {entry.photoCount} фото
+            </Badge>
+            {entry.hasVideo && (
+              <Badge size="sm" variant="light" leftSection={<IconVideo size={12} />}>
+                видео
+              </Badge>
+            )}
+            {/* Pushed to the right; on narrow cards it wraps and stays right-aligned. */}
+            <Text
+              component="time"
+              dateTime={new Date(entry.lastViewedAt).toISOString()}
+              title={formatDateTime(entry.lastViewedAt)}
+              size="xs"
+              c="dimmed"
+              ml="auto"
+              className={classes.time}
+            >
+              {formatRelativeTime(entry.lastViewedAt)}
+            </Text>
+          </Group>
+        </div>
+      </UnstyledButton>
+
+      {/* A sibling, not a child: nested interactive elements break keyboard and screen reader use. */}
+      <CloseButton
+        className={classes.remove}
+        size="sm"
+        aria-label={`Удалить «${title}» из истории`}
+        onClick={() => onRemove(entry.nm)}
+      />
+    </div>
+  );
+}

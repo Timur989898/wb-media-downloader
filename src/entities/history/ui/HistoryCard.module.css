@@ -1,0 +1,47 @@
+.card {
+  position: relative;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-body);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+
+  &:hover {
+    border-color: light-dark(var(--mantine-color-brand-3), var(--mantine-color-brand-8));
+    box-shadow: var(--mantine-shadow-sm);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover {
+      transform: translateY(-1px);
+    }
+  }
+}
+
+.open {
+  display: flex;
+  gap: var(--mantine-spacing-sm);
+  align-items: flex-start;
+  width: 100%;
+  padding: var(--mantine-spacing-sm);
+  /* Keeps text clear of the absolutely positioned remove button. */
+  padding-inline-end: calc(var(--mantine-spacing-sm) + 24px);
+  border-radius: inherit;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.time {
+  white-space: nowrap;
+}
+
+.remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
