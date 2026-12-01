@@ -20,3 +20,6 @@ coverage/
 
 # raw research dumps (HAR etc. may contain tokens)
 research/
+
+# WB responses extracted from HARs for `pnpm dev:offline`
+offline-fixtures/
