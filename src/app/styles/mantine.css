@@ -3,23 +3,27 @@
  * (~35 KB gz → ~10 KB gz for this app). The `.layer.css` variants put them into
  * `@layer mantine`, so unlayered app styles always win regardless of import order.
  *
+ * Order matters: keep Mantine's own order (base files first, then components as they appear
+ * in `@mantine/core/styles.css`). Components built on others (Button on UnstyledButton, …)
+ * override base styles by cascade order. `pnpm lint:styles` checks this.
+ *
  * Add a line here when a new Mantine component is used.
  */
 @import '@mantine/core/styles/baseline.layer.css';
 @import '@mantine/core/styles/default-css-variables.layer.css';
 @import '@mantine/core/styles/global.layer.css';
 
+@import '@mantine/core/styles/UnstyledButton.layer.css';
+@import '@mantine/core/styles/Paper.layer.css';
+@import '@mantine/core/styles/Loader.layer.css';
+@import '@mantine/core/styles/CloseButton.layer.css';
+@import '@mantine/core/styles/Group.layer.css';
+@import '@mantine/core/styles/Text.layer.css';
 @import '@mantine/core/styles/Badge.layer.css';
 @import '@mantine/core/styles/Button.layer.css';
-@import '@mantine/core/styles/CloseButton.layer.css';
 @import '@mantine/core/styles/Container.layer.css';
 @import '@mantine/core/styles/Divider.layer.css';
-@import '@mantine/core/styles/Group.layer.css';
-@import '@mantine/core/styles/Loader.layer.css';
-@import '@mantine/core/styles/Paper.layer.css';
 @import '@mantine/core/styles/SimpleGrid.layer.css';
 @import '@mantine/core/styles/Stack.layer.css';
-@import '@mantine/core/styles/Text.layer.css';
 @import '@mantine/core/styles/ThemeIcon.layer.css';
 @import '@mantine/core/styles/Title.layer.css';
-@import '@mantine/core/styles/UnstyledButton.layer.css';

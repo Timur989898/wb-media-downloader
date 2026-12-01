@@ -14,11 +14,12 @@
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "lint:fsd": "steiger ./src",
+    "lint:styles": "node scripts/check-mantine-css-order.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest",
     "test:run": "vitest run",
-    "check": "pnpm typecheck && pnpm lint && pnpm lint:fsd && pnpm format:check && pnpm test:run"
+    "check": "pnpm typecheck && pnpm lint && pnpm lint:fsd && pnpm lint:styles && pnpm format:check && pnpm test:run"
   },
   "dependencies": {
     "@mantine/core": "^9.8.3",
