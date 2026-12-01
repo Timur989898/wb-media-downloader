@@ -1,0 +1,22 @@
+# deps & builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# env
+.env
+.env.*
+!.env.example
+
+# editor / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+
+# task brief (not part of the solution)
+*.docx
+
+# raw research dumps (HAR etc. may contain tokens)
+research/
