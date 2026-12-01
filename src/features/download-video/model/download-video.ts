@@ -1,0 +1,128 @@
+import type { Product, ProductVideoSource } from '@/entities/product';
+import { retry } from '@/shared/lib/async';
+import { type BlobStore, downloadFiles, HttpError, isRetryableError } from '@/shared/lib/download';
+import {
+  type MediaPlaylist,
+  parsePlaylist,
+  remuxTsToMp4InWorker,
+  UnsupportedPlaylistError,
+} from '@/shared/lib/hls';
+
+export type VideoDownloadProgress =
+  | { phase: 'preparing' }
+  | { phase: 'downloading'; fraction: number; loadedBytes: number }
+  | { phase: 'processing' };
+
+export class VideoUnavailableError extends Error {
+  override readonly name = 'VideoUnavailableError';
+}
+
+export type VideoFile = {
+  file: Blob;
+  fileName: string;
+  quality: string;
+  fromCache: boolean;
+};
+
+type DownloadVideoOptions = {
+  signal?: AbortSignal | undefined;
+  onProgress?: ((progress: VideoDownloadProgress) => void) | undefined;
+  cache?: BlobStore | undefined;
+  /** MPEG-TS → MP4; injectable because workers aren't available in tests. */
+  remux?: (segments: ArrayBuffer[], signal?: AbortSignal) => Promise<Blob>;
+};
+
+async function fetchText(url: string, signal?: AbortSignal) {
+  const response = await fetch(url, { signal: signal ?? null, cache: 'no-cache' });
+  if (!response.ok) throw new HttpError(response.status, url);
+  return response.text();
+}
+
+const fetchPlaylistText = (url: string, signal?: AbortSignal) =>
+  retry(() => fetchText(url, signal), { retries: 2, signal, shouldRetry: isRetryableError });
+
+/** The best quality that exists: WB doesn't encode every quality for every video. */
+async function resolvePlaylist(sources: readonly ProductVideoSource[], signal?: AbortSignal) {
+  for (const { quality, playlistUrl } of sources) {
+    let text: string;
+    try {
+      text = await fetchPlaylistText(playlistUrl, signal);
+    } catch (error) {
+      if (error instanceof HttpError && error.status === 404) continue;
+      throw error;
+    }
+
+    const playlist = parsePlaylist(text, playlistUrl);
+    if (playlist.kind === 'media') {
+      return { playlist, quality, text };
+    }
+
+    const best = playlist.variants[0];
+    if (!best) continue;
+    const variantText = await fetchPlaylistText(best.url, signal);
+    const variant = parsePlaylist(variantText, best.url);
+    if (variant.kind !== 'media') {
+      throw new UnsupportedPlaylistError('Nested master playlists are not supported');
+    }
+    return { playlist: variant, quality, text: text + variantText };
+  }
+  throw new VideoUnavailableError('No video quality is available');
+}
+
+async function sha256Hex(text: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+const segmentUrls = (playlist: MediaPlaylist) => [
+  ...(playlist.initSegmentUrl ? [playlist.initSegmentUrl] : []),
+  ...playlist.segments.map((segment) => segment.url),
+];
+
+/** Downloads the product video in the best available quality as a single MP4 file. */
+export async function downloadVideo(
+  product: Product,
+  { signal, onProgress, cache, remux = remuxTsToMp4InWorker }: DownloadVideoOptions = {},
+): Promise<VideoFile> {
+  if (!product.video) {
+    throw new VideoUnavailableError('The product has no video');
+  }
+
+  onProgress?.({ phase: 'preparing' });
+  const { playlist, quality, text } = await resolvePlaylist(product.video.sources, signal);
+  const fileName = `${product.article}_${quality}.mp4`;
+
+  // The playlist lists the encoded segments, so its content identifies the resulting file:
+  // an unchanged video is reused without downloading, a re-uploaded one gets a new entry.
+  const cacheKey = `video:${product.article}:${await sha256Hex(text)}`;
+  const cached = await cache?.get(cacheKey);
+  if (cached) {
+    return { file: cached, fileName, quality, fromCache: true };
+  }
+
+  const results = await downloadFiles(
+    segmentUrls(playlist).map((url) => ({ urls: [url] as const })),
+    {
+      signal,
+      concurrency: 4,
+      retries: 3,
+      // A video with a missing segment is useless: stop at the first failure.
+      stopOnError: true,
+      onProgress: ({ fraction, loadedBytes }) =>
+        onProgress?.({ phase: 'downloading', fraction, loadedBytes }),
+    },
+  );
+  const parts = results.map((result) => {
+    if (result.status === 'rejected') throw result.reason as Error;
+    return result.value;
+  });
+
+  onProgress?.({ phase: 'processing' });
+  const file = playlist.initSegmentUrl
+    ? // fMP4 segments are already MP4 fragments: the init segment plus them is the file.
+      new Blob(parts, { type: 'video/mp4' })
+    : await remux(await Promise.all(parts.map((part) => part.arrayBuffer())), signal);
+
+  await cache?.set(cacheKey, file);
+  return { file, fileName, quality, fromCache: false };
+}
