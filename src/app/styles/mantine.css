@@ -1,0 +1,15 @@
+/*
+ * Mantine styles are imported per component instead of the full `styles.css`
+ * (~35 KB gz → ~10 KB gz for this app). The `.layer.css` variants put them into
+ * `@layer mantine`, so unlayered app styles always win regardless of import order.
+ *
+ * Add a line here when a new Mantine component is used.
+ */
+@import '@mantine/core/styles/baseline.layer.css';
+@import '@mantine/core/styles/default-css-variables.layer.css';
+@import '@mantine/core/styles/global.layer.css';
+
+@import '@mantine/core/styles/Container.layer.css';
+@import '@mantine/core/styles/Stack.layer.css';
+@import '@mantine/core/styles/Text.layer.css';
+@import '@mantine/core/styles/Title.layer.css';

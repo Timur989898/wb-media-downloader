@@ -1,0 +1,18 @@
+.root {
+  min-height: 100dvh;
+  padding-block: clamp(2.5rem, 10vh, 6rem) 3rem;
+  background:
+    radial-gradient(
+      60rem 30rem at 50% -10%,
+      light-dark(var(--mantine-color-brand-1), rgb(118 36 247 / 18%)),
+      transparent 70%
+    ),
+    light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+}
+
+.title {
+  font-size: clamp(1.75rem, 1.1rem + 2.8vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}

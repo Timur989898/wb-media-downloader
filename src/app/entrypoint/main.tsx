@@ -1,7 +1,12 @@
+import '../styles/mantine.css';
+import '../styles/global.css';
+
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { HomePage } from '@/pages/home';
+
+import { AppProviders } from './AppProviders';
 
 const rootElement = document.getElementById('root');
 
@@ -11,6 +16,8 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <HomePage />
+    <AppProviders>
+      <HomePage />
+    </AppProviders>
   </StrictMode>,
 );
