@@ -34,11 +34,11 @@ export function ProductMedia({
   useRecordViewedProduct(product);
   useCardUpdateNotice(product);
 
-  const freshness = isRefreshing
-    ? 'обновляем…'
-    : refreshFailed
-      ? 'не удалось обновить'
-      : `обновлено ${formatRelativeTime(updatedAt, now)}`;
+  // The label keeps its text while refreshing (the spinning icon says it): a shorter
+  // "обновляем…" made the line rewrap and the header jump on phones.
+  const freshness = refreshFailed
+    ? 'не удалось обновить'
+    : `обновлено ${formatRelativeTime(updatedAt, now)}`;
 
   return (
     <>
@@ -52,7 +52,7 @@ export function ProductMedia({
               <Text size="sm" c="dimmed">
                 {product.brand && `${product.brand} · `}арт. {product.article}
               </Text>
-              <Group gap={2} wrap="nowrap">
+              <Group gap={2} wrap="nowrap" className={classes.freshness} aria-busy={isRefreshing}>
                 <Text
                   size="sm"
                   c={refreshFailed ? 'red' : 'dimmed'}

@@ -18,6 +18,14 @@
   row-gap: 0;
 }
 
+/* On phones the data age always gets its own line, so a change in its length can't rewrap
+   the line above and make the header jump. */
+@media (max-width: $mantine-breakpoint-xs) {
+  .freshness {
+    flex-basis: 100%;
+  }
+}
+
 .actions {
   display: flex;
   gap: var(--mantine-spacing-xs);
