@@ -3,7 +3,21 @@
 Downloads the photos (as a zip) and the video (as an MP4) of a Wildberries product card. Enter an
 article number, a product link, or the text WB's "Share" button copies.
 
-![Home page with the viewing history](docs/preview.png)
+<table>
+  <tr>
+    <td valign="top" width="34%">
+      <img src="docs/demo.gif" alt="Demo on an iPhone: link shared from the WB app, pasted, video previewed, photos and video downloaded, product reopened from the history">
+    </td>
+    <td valign="top">
+      <img src="docs/preview.png" alt="Home page on a desktop with the viewing history">
+    </td>
+  </tr>
+  <tr>
+    <td><sub>On an iPhone, 37 s, slightly sped up: share link from the WB app → paste → watch the
+    video → download photos and video → reopen from the history.</sub></td>
+    <td><sub>On a desktop: the viewing history with thumbnails and the local cache.</sub></td>
+  </tr>
+</table>
 
 The app is complete. Everything in the brief works end to end, failures are handled (timeouts,
 retries, partial archives, cancellation), and the layout works on phones. WB is only reachable
