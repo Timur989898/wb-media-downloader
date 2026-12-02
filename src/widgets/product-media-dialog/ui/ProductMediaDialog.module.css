@@ -13,6 +13,21 @@
   text-wrap: balance;
 }
 
+.meta {
+  column-gap: var(--mantine-spacing-md);
+  row-gap: 0;
+}
+
+.actions {
+  display: flex;
+  gap: var(--mantine-spacing-xs);
+
+  @media (max-width: $mantine-breakpoint-xs) {
+    flex-direction: column;
+    width: 100%;
+  }
+}
+
 .body {
   padding-top: var(--mantine-spacing-md);
 }

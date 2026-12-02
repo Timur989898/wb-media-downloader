@@ -48,7 +48,7 @@ export function ProductMedia({
             <Modal.Title className={classes.title}>
               {product.title ?? `Товар ${product.article}`}
             </Modal.Title>
-            <Group gap={6} wrap="wrap">
+            <Group className={classes.meta} wrap="wrap">
               <Text size="sm" c="dimmed">
                 {product.brand && `${product.brand} · `}арт. {product.article}
               </Text>
@@ -58,7 +58,7 @@ export function ProductMedia({
                   c={refreshFailed ? 'red' : 'dimmed'}
                   title={`Данные от ${formatDateTime(updatedAt)}`}
                 >
-                  · {freshness}
+                  {freshness}
                 </Text>
                 <ActionIcon
                   variant="subtle"
@@ -86,7 +86,7 @@ export function ProductMedia({
           ) : (
             <span />
           )}
-          <Group gap="xs">
+          <div className={classes.actions}>
             <Button
               leftSection={<IconDownload size={18} />}
               disabled={selection.selected.length === 0 || photosDownload.isPending}
@@ -104,7 +104,7 @@ export function ProductMedia({
             >
               Скачать видео
             </Button>
-          </Group>
+          </div>
         </Group>
 
         {photosDownload.isPending && (
