@@ -1,8 +1,10 @@
+import { useId } from 'react';
 import { ActionIcon, Button, Group, Modal, Stack, Text } from '@mantine/core';
 import { IconDownload, IconPhotoOff, IconRefresh, IconVideo } from '@tabler/icons-react';
 
 import { PhotosDownloadStatus, useDownloadPhotos } from '@/features/download-photos';
 import { useDownloadVideo } from '@/features/download-video';
+import { VideoPreview } from '@/features/preview-video';
 import { PhotoGrid, SelectAllCheckbox, usePhotoSelection } from '@/features/select-photos';
 import { type Product, VideoLoadStatus } from '@/entities/product';
 import { formatDateTime, formatRelativeTime } from '@/shared/lib/format';
@@ -28,6 +30,7 @@ export function ProductMedia({
   onRefresh,
 }: ProductMediaProps) {
   const now = useNow();
+  const videoTitleId = useId();
   const selection = usePhotoSelection(product.photos);
   const photosDownload = useDownloadPhotos();
   const videoDownload = useDownloadVideo();
@@ -121,14 +124,32 @@ export function ProductMedia({
       </Modal.Header>
 
       <Modal.Body className={classes.body}>
-        {product.photos.length > 0 ? (
-          <PhotoGrid photos={product.photos} selection={selection} />
-        ) : (
-          <Stack align="center" gap={6} py="xl" c="dimmed">
-            <IconPhotoOff size={32} stroke={1.5} aria-hidden />
-            <Text>У товара нет фото</Text>
+        <Stack gap="lg">
+          {product.video && (
+            <Stack component="section" gap="xs" aria-labelledby={videoTitleId}>
+              <Text id={videoTitleId} fw={600} size="sm">
+                Видео
+              </Text>
+              <VideoPreview product={product} />
+            </Stack>
+          )}
+
+          <Stack component="section" gap="xs" aria-label="Фото">
+            {product.video && product.photos.length > 0 && (
+              <Text fw={600} size="sm">
+                Фото · {product.photos.length}
+              </Text>
+            )}
+            {product.photos.length > 0 ? (
+              <PhotoGrid photos={product.photos} selection={selection} />
+            ) : (
+              <Stack align="center" gap={6} py="xl" c="dimmed">
+                <IconPhotoOff size={32} stroke={1.5} aria-hidden />
+                <Text>У товара нет фото</Text>
+              </Stack>
+            )}
           </Stack>
-        )}
+        </Stack>
       </Modal.Body>
     </>
   );

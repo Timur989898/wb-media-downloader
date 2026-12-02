@@ -2,31 +2,17 @@ import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 
 import {
+  describeVideoError,
   loadProductVideo,
   type Product,
   type VideoFile,
   type VideoLoadProgress,
-  VideoUnavailableError,
 } from '@/entities/product';
 import { isAbortError } from '@/shared/lib/async';
-import { classifyNetworkError, saveFile } from '@/shared/lib/download';
+import { saveFile } from '@/shared/lib/download';
 import { formatBytes } from '@/shared/lib/format';
-import { UnsupportedPlaylistError } from '@/shared/lib/hls';
 import { mediaCache, mediaCacheQueryKey } from '@/shared/lib/media-cache';
 import { useCancellableMutation } from '@/shared/lib/query';
-
-const describeError = (error: unknown) => {
-  if (error instanceof VideoUnavailableError) return 'Видео нет ни в одном из качеств';
-  if (error instanceof UnsupportedPlaylistError) return 'Этот формат видео не поддерживается';
-  switch (classifyNetworkError(error)) {
-    case 'not-found':
-      return 'Части видео нет на сервере Wildberries';
-    case 'unreachable':
-      return 'Нет связи с сервером Wildberries: проверьте подключение или VPN';
-    case 'other':
-      return 'Попробуйте ещё раз';
-  }
-};
 
 /** Downloads the product video as an MP4 and hands it to the browser. */
 export function useDownloadVideo() {
@@ -50,7 +36,7 @@ export function useDownloadVideo() {
       notifications.show({
         color: 'red',
         title: 'Не удалось скачать видео',
-        message: describeError(error),
+        message: describeVideoError(error),
       });
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: mediaCacheQueryKey }),

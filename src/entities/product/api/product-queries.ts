@@ -13,6 +13,8 @@ import { HttpError } from '@/shared/lib/download';
 import { ProductNotFoundError } from '../model/errors';
 import { toDemoProduct } from '../model/to-demo-product';
 import { toProduct } from '../model/to-product';
+import type { Product } from '../model/types';
+import { getVideoInfo } from '../model/video';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -90,5 +92,15 @@ export const productQueryOptions = (article: number, source: DataSource = 'wb') 
     // stale. Demo products are local files: nothing to gain from persisting them.
     meta: { persist: source === 'wb' },
     // Not found and timeouts aren't retried: see shouldRetryRequest.
+    retry: shouldRetryRequest,
+  });
+
+/** Quality and length of the product video: one small playlist request. */
+export const videoInfoQueryOptions = (product: Product) =>
+  queryOptions({
+    queryKey: ['product', product.source, product.article, 'video', product.version],
+    queryFn: ({ signal }) => getVideoInfo(product, signal),
+    enabled: product.video !== null,
+    staleTime: HOUR,
     retry: shouldRetryRequest,
   });

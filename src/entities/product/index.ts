@@ -2,6 +2,7 @@ export {
   demoCatalogQueryOptions,
   mediaRoutesQueryOptions,
   productQueryOptions,
+  videoInfoQueryOptions,
   wbAvailabilityQueryOptions,
 } from './api/product-queries';
 export { parseArticle } from './lib/article';
@@ -15,4 +16,5 @@ export {
   type VideoLoadProgress,
   VideoUnavailableError,
 } from './model/video';
+export { describeVideoError } from './ui/describe-video-error';
 export { VideoLoadStatus } from './ui/VideoLoadStatus';
