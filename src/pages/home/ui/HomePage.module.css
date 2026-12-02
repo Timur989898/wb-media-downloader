@@ -1,6 +1,11 @@
 .root {
   min-height: 100dvh;
+  /* Room to breathe on a desktop; on a phone the content starts right away. */
   padding-block: clamp(2.5rem, 10vh, 6rem) 3rem;
+
+  @media (max-width: $mantine-breakpoint-xs) {
+    padding-block: var(--mantine-spacing-lg) var(--mantine-spacing-xl);
+  }
   background:
     radial-gradient(
       60rem 30rem at 50% -10%,
