@@ -18,6 +18,11 @@ export default defineConfig(({ mode }) => ({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  optimizeDeps: {
+    // Pre-bundle deps that Vite would only discover late (inside a worker / the offline mode)
+    // and then re-optimize mid-session, leaving already loaded workers with stale imports.
+    include: ['mux.js/es/mp4/transmuxer.js', ...(mode === 'offline' ? ['msw', 'msw/browser'] : [])],
+  },
   build: {
     target: 'es2022',
   },
