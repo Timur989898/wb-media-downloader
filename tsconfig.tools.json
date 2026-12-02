@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tools.tsbuildinfo"
+  },
+  // Browser-side dev tools (the demo data generator); the Vite plugins are in tsconfig.node.json.
+  "include": ["tools/demo-generator", "src/**/*.d.ts"],
+  "exclude": []
+}

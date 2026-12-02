@@ -11,6 +11,7 @@
     "dev": "vite",
     "dev:offline": "vite --mode offline",
     "offline:extract": "node scripts/extract-wb-fixtures.js",
+    "demo:generate": "vite --mode demo-generator --port 5180 --open /tools/demo-generator/",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",

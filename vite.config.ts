@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { msw } from 'msw/vite';
 import { defineConfig } from 'vite';
 
+import { demoAssetsWriter } from './tools/vite-plugin-demo-assets.ts';
 import { wbOfflineFixtures } from './tools/vite-plugin-wb-offline.ts';
 
 export default defineConfig(({ mode }) => ({
@@ -12,6 +13,8 @@ export default defineConfig(({ mode }) => ({
     // `pnpm dev:offline`: WB CDN requests are answered from recorded responses. Added only in
     // this mode, so the service worker script never ships with a production build.
     ...(mode === 'offline' ? [msw({ mode: 'worker-only' }), wbOfflineFixtures()] : []),
+    // `pnpm demo:generate`: the generator page saves the demo products into public/demo.
+    ...(mode === 'demo-generator' ? [demoAssetsWriter()] : []),
   ],
   resolve: {
     alias: {
@@ -21,7 +24,11 @@ export default defineConfig(({ mode }) => ({
   optimizeDeps: {
     // Pre-bundle deps that Vite would only discover late (inside a worker / the offline mode)
     // and then re-optimize mid-session, leaving already loaded workers with stale imports.
-    include: ['mux.js/es/mp4/transmuxer.js', ...(mode === 'offline' ? ['msw', 'msw/browser'] : [])],
+    include: [
+      'mux.js/es/mp4/transmuxer.js',
+      ...(mode === 'offline' ? ['msw', 'msw/browser'] : []),
+      ...(mode === 'demo-generator' ? ['react-dom/server', '@tabler/icons-react'] : []),
+    ],
   },
   build: {
     target: 'es2022',
