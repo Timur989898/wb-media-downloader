@@ -26,6 +26,21 @@ export const mediaRoutesQueryOptions = () =>
     meta: { persist: true },
   });
 
+/**
+ * Whether WB's CDN answers from here: it only does from Russia (and not through a foreign VPN).
+ * A live request each visit, never persisted; a success also refreshes the route map.
+ */
+export const wbAvailabilityQueryOptions = () =>
+  queryOptions({
+    queryKey: ['wb', 'availability'],
+    queryFn: async ({ client, signal }) => {
+      client.setQueryData(mediaRoutesQueryOptions().queryKey, await fetchMediaRoutes(signal));
+      return true;
+    },
+    staleTime: 5 * 60 * 1000,
+    retry: shouldRetryRequest,
+  });
+
 async function loadProduct(article: number, client: QueryClient, signal: AbortSignal) {
   let routes = await client.query(mediaRoutesQueryOptions());
   let host = findPhotoHost(routes.photos, article);

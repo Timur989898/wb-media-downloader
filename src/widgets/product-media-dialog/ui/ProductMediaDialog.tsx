@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import { Button, Group, Modal, SimpleGrid, Skeleton, Stack, Text, ThemeIcon } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { IconAlertTriangle, IconSearchOff } from '@tabler/icons-react';
+import { IconAlertTriangle, IconSearchOff, IconWorldOff } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 
+import { WB_UNAVAILABLE_TEXT, WB_UNAVAILABLE_TITLE } from '@/features/wb-availability';
 import { ProductNotFoundError, productQueryOptions } from '@/entities/product';
 import type { DataSource } from '@/shared/api';
+import { classifyNetworkError } from '@/shared/lib/download';
 import { ErrorBoundary } from '@/shared/ui';
 
 import { ProductMedia } from './ProductMedia';
@@ -15,13 +17,20 @@ type ProductMediaDialogProps = {
   article: number;
   source: DataSource;
   onClose: () => void;
+  /** Offered when WB's servers can't be reached. */
+  onOpenDemo: () => void;
 };
 
 const useProductQuery = (article: number, source: DataSource) =>
   useQuery(productQueryOptions(article, source));
 
 /** Photos and video of a product, with selection and downloads. Mount with `key={article}`. */
-export function ProductMediaDialog({ article, source, onClose }: ProductMediaDialogProps) {
+export function ProductMediaDialog({
+  article,
+  source,
+  onClose,
+  onOpenDemo,
+}: ProductMediaDialogProps) {
   const isMobile = useMediaQuery('(max-width: 36em)');
   const query = useProductQuery(article, source);
 
@@ -44,7 +53,13 @@ export function ProductMediaDialog({ article, source, onClose }: ProductMediaDia
             />
           )}
         >
-          <DialogBody article={article} source={source} query={query} onClose={onClose} />
+          <DialogBody
+            article={article}
+            source={source}
+            query={query}
+            onClose={onClose}
+            onOpenDemo={onOpenDemo}
+          />
         </ErrorBoundary>
       </Modal.Content>
     </Modal.Root>
@@ -56,9 +71,10 @@ type DialogBodyProps = {
   source: DataSource;
   query: ReturnType<typeof useProductQuery>;
   onClose: () => void;
+  onOpenDemo: () => void;
 };
 
-function DialogBody({ article, source, query, onClose }: DialogBodyProps) {
+function DialogBody({ article, source, query, onClose, onOpenDemo }: DialogBodyProps) {
   if (query.data) {
     return (
       <ProductMedia
@@ -75,9 +91,16 @@ function DialogBody({ article, source, query, onClose }: DialogBodyProps) {
       <ErrorState
         article={article}
         source={source}
-        notFound={query.error instanceof ProductNotFoundError}
+        kind={
+          query.error instanceof ProductNotFoundError
+            ? 'not-found'
+            : source === 'wb' && classifyNetworkError(query.error) === 'unreachable'
+              ? 'unreachable'
+              : 'other'
+        }
         onRetry={() => void query.refetch()}
         onClose={onClose}
+        onOpenDemo={onOpenDemo}
       />
     );
   }
@@ -161,14 +184,32 @@ function MessageState({ title, icon, color, heading, text, actions }: MessageSta
 type ErrorStateProps = {
   article: number;
   source: DataSource;
-  notFound: boolean;
+  kind: 'not-found' | 'unreachable' | 'other';
   onRetry: () => void;
   onClose: () => void;
+  onOpenDemo: () => void;
 };
 
-function ErrorState({ article, source, notFound, onRetry, onClose }: ErrorStateProps) {
+function ErrorState({ article, source, kind, onRetry, onClose, onOpenDemo }: ErrorStateProps) {
   const close: MessageAction = { label: 'Закрыть', onClick: onClose, variant: 'default' };
-  return notFound ? (
+  const retry: MessageAction = { label: 'Повторить', onClick: onRetry };
+  if (kind === 'unreachable') {
+    return (
+      <MessageState
+        title={`Артикул ${article}`}
+        icon={<IconWorldOff size={28} />}
+        color="orange"
+        heading={WB_UNAVAILABLE_TITLE}
+        text={WB_UNAVAILABLE_TEXT}
+        actions={[
+          { label: 'Открыть демо-режим', onClick: onOpenDemo },
+          { ...retry, variant: 'default' },
+          close,
+        ]}
+      />
+    );
+  }
+  return kind === 'not-found' ? (
     <MessageState
       title={`Артикул ${article}`}
       icon={<IconSearchOff size={28} />}
@@ -188,7 +229,7 @@ function ErrorState({ article, source, notFound, onRetry, onClose }: ErrorStateP
       color="red"
       heading="Не удалось загрузить карточку"
       text="Проверьте соединение. Если Wildberries недоступен в вашем регионе, понадобится VPN."
-      actions={[{ label: 'Повторить', onClick: onRetry }, close]}
+      actions={[retry, close]}
     />
   );
 }

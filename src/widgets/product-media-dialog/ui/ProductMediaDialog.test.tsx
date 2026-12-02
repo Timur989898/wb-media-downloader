@@ -42,7 +42,9 @@ describe('ProductMediaDialog', () => {
 
   it('shows the product with all photos selected and records it in history', async () => {
     serveCdn(() => Response.json(card));
-    renderWithProviders(<ProductMediaDialog article={NM} source="wb" onClose={vi.fn()} />);
+    renderWithProviders(
+      <ProductMediaDialog article={NM} source="wb" onOpenDemo={vi.fn()} onClose={vi.fn()} />,
+    );
 
     expect(
       await screen.findByRole('heading', { name: 'Джинсы бананы широкие' }),
@@ -62,18 +64,37 @@ describe('ProductMediaDialog', () => {
   it('disables photo download when nothing is selected', async () => {
     const user = userEvent.setup();
     serveCdn(() => Response.json(card));
-    renderWithProviders(<ProductMediaDialog article={NM} source="wb" onClose={vi.fn()} />);
+    renderWithProviders(
+      <ProductMediaDialog article={NM} source="wb" onOpenDemo={vi.fn()} onClose={vi.fn()} />,
+    );
 
     await user.click(await screen.findByRole('checkbox', { name: 'Выбрать все' }));
 
     expect(screen.getByRole('button', { name: 'Скачать фото' })).toBeDisabled();
   });
 
+  it('explains that WB is unreachable and offers the demo mode', async () => {
+    const user = userEvent.setup();
+    const onOpenDemo = vi.fn();
+    mockFetch(() => {
+      throw new DOMException('The operation timed out.', 'TimeoutError');
+    });
+    renderWithProviders(
+      <ProductMediaDialog article={NM} source="wb" onOpenDemo={onOpenDemo} onClose={vi.fn()} />,
+    );
+
+    expect(await screen.findByText('Нет доступа к серверам Wildberries')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Открыть демо-режим' }));
+    expect(onOpenDemo).toHaveBeenCalled();
+  });
+
   it('explains a missing product and closes on request', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     serveCdn(() => new Response(null, { status: 404 }));
-    renderWithProviders(<ProductMediaDialog article={NM} source="wb" onClose={onClose} />);
+    renderWithProviders(
+      <ProductMediaDialog article={NM} source="wb" onOpenDemo={vi.fn()} onClose={onClose} />,
+    );
 
     expect(await screen.findByText('Товар не найден')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Повторить' })).not.toBeInTheDocument();

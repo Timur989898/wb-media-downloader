@@ -4,6 +4,7 @@ import { Container, Stack, Text, Title } from '@mantine/core';
 import { HistoryPanel } from '@/widgets/history-panel';
 import { DemoModeBanner, DemoModeLink } from '@/features/demo-mode';
 import { SearchForm } from '@/features/search-product';
+import { WbUnavailableModal } from '@/features/wb-availability';
 import { parseArticle } from '@/entities/product';
 import type { DataSource } from '@/shared/api';
 import { setSearchParams, useSearchParam } from '@/shared/lib/search-params';
@@ -62,6 +63,8 @@ export function HomePage() {
           <HistoryPanel onOpen={openArticle} />
 
           {source === 'wb' && <DemoModeLink onOpen={() => setDemoMode(true)} />}
+          {/* Checks WB in the background; explains and offers the demo mode if unreachable. */}
+          {source === 'wb' && <WbUnavailableModal onOpenDemo={() => setDemoMode(true)} />}
         </Stack>
       </Container>
 
@@ -73,6 +76,7 @@ export function HomePage() {
             source={source}
             // Replace, not push: Back after closing returns to where the user came from.
             onClose={() => setSearchParams({ article: null }, { replace: true })}
+            onOpenDemo={() => setDemoMode(true)}
           />
         </Suspense>
       )}
