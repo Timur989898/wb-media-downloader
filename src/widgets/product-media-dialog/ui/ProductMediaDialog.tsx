@@ -1,9 +1,11 @@
+import type { ReactNode } from 'react';
 import { Button, Group, Modal, SimpleGrid, Skeleton, Stack, Text, ThemeIcon } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { IconAlertTriangle, IconSearchOff } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 
 import { ProductNotFoundError, productQueryOptions } from '@/entities/product';
+import { ErrorBoundary } from '@/shared/ui';
 
 import { ProductMedia } from './ProductMedia';
 import classes from './ProductMediaDialog.module.css';
@@ -13,36 +15,68 @@ type ProductMediaDialogProps = {
   onClose: () => void;
 };
 
+const useProductQuery = (article: number) => useQuery(productQueryOptions(article));
+
 /** Photos and video of a product, with selection and downloads. Mount with `key={article}`. */
 export function ProductMediaDialog({ article, onClose }: ProductMediaDialogProps) {
   const isMobile = useMediaQuery('(max-width: 36em)');
-  const query = useQuery(productQueryOptions(article));
+  const query = useProductQuery(article);
 
   return (
     <Modal.Root opened onClose={onClose} fullScreen={isMobile} size="64rem" radius="lg">
       <Modal.Overlay backgroundOpacity={0.55} blur={3} />
       <Modal.Content>
-        {query.data ? (
-          <ProductMedia
-            product={query.data}
-            updatedAt={query.dataUpdatedAt}
-            isRefreshing={query.isFetching}
-            refreshFailed={query.isRefetchError}
-            onRefresh={() => void query.refetch()}
-          />
-        ) : query.isError ? (
-          <ErrorState
-            article={article}
-            notFound={query.error instanceof ProductNotFoundError}
-            onRetry={() => void query.refetch()}
-            onClose={onClose}
-          />
-        ) : (
-          <LoadingState />
-        )}
+        <ErrorBoundary
+          fallback={({ reset }) => (
+            <MessageState
+              title={`Артикул ${article}`}
+              icon={<IconAlertTriangle size={28} />}
+              color="red"
+              heading="Не удалось показать товар"
+              text="Что-то пошло не так при отображении карточки."
+              actions={[
+                { label: 'Попробовать снова', onClick: reset },
+                { label: 'Закрыть', onClick: onClose, variant: 'default' },
+              ]}
+            />
+          )}
+        >
+          <DialogBody article={article} query={query} onClose={onClose} />
+        </ErrorBoundary>
       </Modal.Content>
     </Modal.Root>
   );
+}
+
+type DialogBodyProps = {
+  article: number;
+  query: ReturnType<typeof useProductQuery>;
+  onClose: () => void;
+};
+
+function DialogBody({ article, query, onClose }: DialogBodyProps) {
+  if (query.data) {
+    return (
+      <ProductMedia
+        product={query.data}
+        updatedAt={query.dataUpdatedAt}
+        isRefreshing={query.isFetching}
+        refreshFailed={query.isRefetchError}
+        onRefresh={() => void query.refetch()}
+      />
+    );
+  }
+  if (query.isError) {
+    return (
+      <ErrorState
+        article={article}
+        notFound={query.error instanceof ProductNotFoundError}
+        onRetry={() => void query.refetch()}
+        onClose={onClose}
+      />
+    );
+  }
+  return <LoadingState />;
 }
 
 function LoadingState() {
@@ -70,6 +104,55 @@ function LoadingState() {
   );
 }
 
+type MessageAction = {
+  label: string;
+  onClick: () => void;
+  variant?: 'filled' | 'default';
+};
+
+type MessageStateProps = {
+  title: string;
+  icon: ReactNode;
+  color: string;
+  heading: string;
+  text: string;
+  actions: MessageAction[];
+};
+
+/** A header plus a centered message with actions: errors and other non-content states. */
+function MessageState({ title, icon, color, heading, text, actions }: MessageStateProps) {
+  return (
+    <>
+      <Modal.Header className={classes.header}>
+        <Group justify="space-between" wrap="nowrap">
+          <Modal.Title className={classes.title}>{title}</Modal.Title>
+          <Modal.CloseButton aria-label="Закрыть" />
+        </Group>
+      </Modal.Header>
+      <Modal.Body className={classes.body}>
+        <Stack align="center" ta="center" gap="xs" py="xl">
+          <ThemeIcon size={56} radius="xl" variant="light" color={color}>
+            {icon}
+          </ThemeIcon>
+          <Text fw={600} size="lg">
+            {heading}
+          </Text>
+          <Text c="dimmed" maw={440}>
+            {text}
+          </Text>
+          <Group mt="sm" justify="center">
+            {actions.map(({ label, onClick, variant = 'filled' }) => (
+              <Button key={label} variant={variant} onClick={onClick}>
+                {label}
+              </Button>
+            ))}
+          </Group>
+        </Stack>
+      </Modal.Body>
+    </>
+  );
+}
+
 type ErrorStateProps = {
   article: number;
   notFound: boolean;
@@ -78,35 +161,24 @@ type ErrorStateProps = {
 };
 
 function ErrorState({ article, notFound, onRetry, onClose }: ErrorStateProps) {
-  return (
-    <>
-      <Modal.Header className={classes.header}>
-        <Group justify="space-between" wrap="nowrap">
-          <Modal.Title className={classes.title}>Артикул {article}</Modal.Title>
-          <Modal.CloseButton aria-label="Закрыть" />
-        </Group>
-      </Modal.Header>
-      <Modal.Body className={classes.body}>
-        <Stack align="center" ta="center" gap="xs" py="xl">
-          <ThemeIcon size={56} radius="xl" variant="light" color={notFound ? 'gray' : 'red'}>
-            {notFound ? <IconSearchOff size={28} /> : <IconAlertTriangle size={28} />}
-          </ThemeIcon>
-          <Text fw={600} size="lg">
-            {notFound ? 'Товар не найден' : 'Не удалось загрузить карточку'}
-          </Text>
-          <Text c="dimmed" maw={420}>
-            {notFound
-              ? 'Проверьте артикул: у Wildberries нет карточки с таким номером.'
-              : 'Проверьте соединение. Если Wildberries недоступен в вашем регионе, понадобится VPN.'}
-          </Text>
-          <Group mt="sm">
-            {!notFound && <Button onClick={onRetry}>Повторить</Button>}
-            <Button variant="default" onClick={onClose}>
-              Закрыть
-            </Button>
-          </Group>
-        </Stack>
-      </Modal.Body>
-    </>
+  const close: MessageAction = { label: 'Закрыть', onClick: onClose, variant: 'default' };
+  return notFound ? (
+    <MessageState
+      title={`Артикул ${article}`}
+      icon={<IconSearchOff size={28} />}
+      color="gray"
+      heading="Товар не найден"
+      text="Проверьте артикул: у Wildberries нет карточки с таким номером."
+      actions={[close]}
+    />
+  ) : (
+    <MessageState
+      title={`Артикул ${article}`}
+      icon={<IconAlertTriangle size={28} />}
+      color="red"
+      heading="Не удалось загрузить карточку"
+      text="Проверьте соединение. Если Wildberries недоступен в вашем регионе, понадобится VPN."
+      actions={[{ label: 'Повторить', onClick: onRetry }, close]}
+    />
   );
 }

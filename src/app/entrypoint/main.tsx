@@ -5,7 +5,9 @@ import { type ReactNode, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { HomePage } from '@/pages/home';
+import { ErrorBoundary } from '@/shared/ui';
 
+import { AppErrorFallback } from './AppErrorFallback';
 import { AppProviders } from './AppProviders';
 
 const rootElement = document.getElementById('root');
@@ -24,7 +26,9 @@ if (import.meta.env.DEV && import.meta.env.MODE === 'offline') {
 createRoot(rootElement).render(
   <StrictMode>
     <AppProviders>
-      <HomePage />
+      <ErrorBoundary fallback={() => <AppErrorFallback />}>
+        <HomePage />
+      </ErrorBoundary>
       {devOverlay}
     </AppProviders>
   </StrictMode>,
