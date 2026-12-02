@@ -22,6 +22,7 @@ on this project; rely on it instead of re-deriving it.
 - `pnpm lint:styles --fix`: restores Mantine's CSS import order.
 - `pnpm demo:generate`: regenerates `public/demo` (opens a generator page in Chrome).
 - `pnpm dev:offline`: WB's CDN mocked by MSW from locally recorded responses (see README).
+- CI deploys `main` to GitHub Pages once the checks pass.
 - Phone over the LAN: `pnpm build && pnpm exec vite preview --host 0.0.0.0 --port 4173`. Rebuild
   after every change.
 - Bundle sizes:
@@ -55,6 +56,8 @@ on this project; rely on it instead of re-deriving it.
 - Mantine component CSS is imported in `src/app/styles/mantine.css`, in Mantine's order.
 - **Plain http on a LAN IP must work** (phone testing). App code can't use `crypto.subtle`,
   `crypto.randomUUID` or `navigator.clipboard`; use `hashString` instead.
+- **Sub-path hosting**: GitHub Pages serves the app from `/wb-media-downloader/`. Build URLs
+  from `import.meta.env.BASE_URL` or relative to the page, never from `/`.
 - **Bundle**: the initial JS is ~131 KB gz. Load heavy or rare code lazily, and state gz sizes
   when adding a dependency.
 - **Network**: JSON and playlists time out after 8 s with no retry. Blobs abort after 15 s
