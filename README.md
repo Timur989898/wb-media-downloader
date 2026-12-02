@@ -197,8 +197,18 @@ lives:
 - **UI flows:** search, photo selection, downloads, video preview, the WB availability dialog, the
   demo banner, history, error boundaries.
 
+Coverage (`pnpm test:coverage`) counts all app code; only test helpers and fixtures are left out:
+
+| Lines | Statements | Functions | Branches |
+| ----- | ---------- | --------- | -------- |
+| 87.6% | 87.2%      | 86.3%     | 79.0%    |
+
+The untested remainder is wiring that only an end-to-end test would exercise: the entry point and
+providers, the home page layout, the worker wrapper (the remuxing it calls is tested) and the
+dev-only offline mode. CI fails if coverage drops below 85% (75% for branches).
+
 `pnpm check` runs the type check, ESLint, Steiger, the Mantine CSS order check, Prettier and the
-tests. It runs before every commit and in CI, together with the build.
+tests. It runs before every commit. CI runs the same checks with coverage, plus the build.
 
 ## Working with AI agents
 
@@ -281,3 +291,4 @@ Review caught what passing tests didn't:
 | `pnpm preview`         | Serve the production build locally                                     |
 | `pnpm check`           | Everything CI runs: types, ESLint, Steiger, CSS order, Prettier, tests |
 | `pnpm test`            | Vitest in watch mode (`pnpm test:run` for a single run)                |
+| `pnpm test:coverage`   | Tests with a coverage report (`coverage/index.html`)                   |

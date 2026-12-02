@@ -39,5 +39,19 @@ export default defineConfig(({ mode }) => ({
     setupFiles: ['./vitest.setup.ts'],
     restoreMocks: true,
     unstubGlobals: true,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      // Only test infrastructure is left out; app code without tests counts against the total.
+      exclude: [
+        'src/**/*.test.{ts,tsx}',
+        'src/**/*.d.ts',
+        'src/**/__fixtures__/**',
+        'src/shared/lib/test/**',
+      ],
+      reporter: ['text-summary', 'html'],
+      // A floor a few points under the current numbers: catches untested code landing unnoticed.
+      thresholds: { statements: 85, branches: 75, functions: 85, lines: 85 },
+    },
   },
 }));
