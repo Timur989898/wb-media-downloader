@@ -10,7 +10,7 @@ import {
 } from '@/shared/lib/download';
 import { hashString } from '@/shared/lib/hash';
 import {
-  flattenFragmentedMp4,
+  flattenFragmentedMp4Lazy,
   type MediaPlaylist,
   parsePlaylist,
   remuxTsToMp4InWorker,
@@ -171,7 +171,7 @@ export async function loadProductVideo(
   const file = playlist.initSegmentUrl
     ? // fMP4 segments are already MP4 fragments: the init segment plus them only need
       // flattening, which is cheap enough for the main thread.
-      new Blob([flattenFragmentedMp4(concatBuffers(buffers))], { type: 'video/mp4' })
+      new Blob([await flattenFragmentedMp4Lazy(concatBuffers(buffers))], { type: 'video/mp4' })
     : await remux(buffers, signal);
 
   await cache?.set(cacheKey, file);
