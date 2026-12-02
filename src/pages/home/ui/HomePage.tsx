@@ -1,18 +1,21 @@
+import { Suspense, useEffect } from 'react';
 import { Container, Stack, Text, Title } from '@mantine/core';
 
 import { HistoryPanel } from '@/widgets/history-panel';
-import { ProductMediaDialog } from '@/widgets/product-media-dialog';
 import { SearchForm } from '@/features/search-product';
 import { parseArticle } from '@/entities/product';
 import { useSearchParam } from '@/shared/lib/search-params';
 
 import classes from './HomePage.module.css';
+import { prefetchProductMediaDialog, ProductMediaDialog } from './lazy-product-media-dialog';
 
 export function HomePage() {
   // The opened article lives in the URL (?article=…), so it survives reloads and can be shared.
   const [articleParam, setArticleParam] = useSearchParam('article');
   const article = articleParam === null ? null : parseArticle(articleParam);
   const openArticle = (nm: number) => setArticleParam(String(nm));
+
+  useEffect(prefetchProductMediaDialog, []);
 
   return (
     <main className={classes.root}>
@@ -39,12 +42,14 @@ export function HomePage() {
       </Container>
 
       {article !== null && (
-        <ProductMediaDialog
-          key={article}
-          article={article}
-          // Replace, not push: Back after closing returns to where the user came from.
-          onClose={() => setArticleParam(null, { replace: true })}
-        />
+        <Suspense fallback={null}>
+          <ProductMediaDialog
+            key={article}
+            article={article}
+            // Replace, not push: Back after closing returns to where the user came from.
+            onClose={() => setArticleParam(null, { replace: true })}
+          />
+        </Suspense>
       )}
     </main>
   );

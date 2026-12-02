@@ -88,6 +88,8 @@ export function ProductMedia({
           )}
           <div className={classes.actions}>
             <Button
+              // The dialog focuses the main action on open, not the first control in the header.
+              data-autofocus
               leftSection={<IconDownload size={18} />}
               disabled={selection.selected.length === 0 || photosDownload.isPending}
               onClick={() => photosDownload.mutate({ product, photos: selection.selected })}
