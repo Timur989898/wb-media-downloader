@@ -4,7 +4,7 @@ import { Container, Stack, Text, Title } from '@mantine/core';
 import { HistoryPanel } from '@/widgets/history-panel';
 import { DemoModeBanner, DemoModeLink } from '@/features/demo-mode';
 import { SearchForm } from '@/features/search-product';
-import { WbUnavailableModal } from '@/features/wb-availability';
+import { WbUnavailableNotice } from '@/features/wb-availability';
 import { parseArticle } from '@/entities/product';
 import type { DataSource } from '@/shared/api';
 import { setSearchParams, useSearchParam } from '@/shared/lib/search-params';
@@ -64,7 +64,7 @@ export function HomePage() {
 
           {source === 'wb' && <DemoModeLink onOpen={() => setDemoMode(true)} />}
           {/* Checks WB in the background; explains and offers the demo mode if unreachable. */}
-          {source === 'wb' && <WbUnavailableModal onOpenDemo={() => setDemoMode(true)} />}
+          {source === 'wb' && <WbUnavailableNotice onOpenDemo={() => setDemoMode(true)} />}
         </Stack>
       </Container>
 

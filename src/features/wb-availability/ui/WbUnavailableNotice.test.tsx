@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { mockFetch, renderWithProviders } from '@/shared/lib/test';
 
-import { WbUnavailableModal } from './WbUnavailableModal';
+import { WbUnavailableNotice } from './WbUnavailableNotice';
 
 const upstreams = {
   origin: {
@@ -19,14 +19,14 @@ const timeout = () => {
 
 const TITLE = 'Нет доступа к серверам Wildberries';
 
-describe('WbUnavailableModal', () => {
+describe('WbUnavailableNotice', () => {
   afterEach(() => sessionStorage.clear());
 
   it('explains that WB is unreachable and offers the demo mode', async () => {
     const user = userEvent.setup();
     mockFetch(timeout);
     const onOpenDemo = vi.fn();
-    renderWithProviders(<WbUnavailableModal onOpenDemo={onOpenDemo} />);
+    renderWithProviders(<WbUnavailableNotice onOpenDemo={onOpenDemo} />);
 
     expect(await screen.findByText(TITLE)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Открыть демо-режим' }));
@@ -37,7 +37,7 @@ describe('WbUnavailableModal', () => {
     const user = userEvent.setup();
     let reachable = false;
     mockFetch(() => (reachable ? Response.json(upstreams) : timeout()));
-    renderWithProviders(<WbUnavailableModal onOpenDemo={vi.fn()} />);
+    renderWithProviders(<WbUnavailableNotice onOpenDemo={vi.fn()} />);
     await screen.findByText(TITLE);
 
     reachable = true;
@@ -48,7 +48,7 @@ describe('WbUnavailableModal', () => {
 
   it('stays silent when WB answers or fails for another reason', async () => {
     const fetchMock = mockFetch(() => new Response(null, { status: 500 }));
-    renderWithProviders(<WbUnavailableModal onOpenDemo={vi.fn()} />);
+    renderWithProviders(<WbUnavailableNotice onOpenDemo={vi.fn()} />);
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(screen.queryByText(TITLE)).not.toBeInTheDocument();
@@ -58,7 +58,7 @@ describe('WbUnavailableModal', () => {
     mockFetch(timeout);
     sessionStorage.setItem('wb-unavailable-dismissed', '1');
     const fetchMock = mockFetch(timeout);
-    renderWithProviders(<WbUnavailableModal onOpenDemo={vi.fn()} />);
+    renderWithProviders(<WbUnavailableNotice onOpenDemo={vi.fn()} />);
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(screen.queryByText(TITLE)).not.toBeInTheDocument();
