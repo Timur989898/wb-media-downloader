@@ -25,6 +25,10 @@
       Renders the demo products (WebP photos, HLS MPEG-TS video with H.264 + AAC) with the browser's
       own encoders and saves them into <code>public/demo</code>. Needs Chrome (WebCodecs).
     </p>
+    <p>
+      Add <code>?only=photos</code> to re-render photos only: re-encoded videos differ byte by byte
+      and would bloat the repository history.
+    </p>
     <button id="generate" type="button">Generate</button>
     <pre id="log"></pre>
     <script type="module" src="./main.ts"></script>

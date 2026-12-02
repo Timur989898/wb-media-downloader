@@ -144,9 +144,12 @@ export function drawPhoto(
     ctx.restore();
   }
 
+  // Centered: in the app's grid the selection checkbox covers the top-left corner.
   ctx.fillStyle = `hsl(${hue} 40% 25%)`;
   ctx.font = `700 ${4 * u}px ${FONT}`;
-  ctx.fillText(product.brand.toUpperCase(), 6 * u, 9 * u);
+  ctx.textAlign = 'center';
+  ctx.fillText(product.brand.toUpperCase(), w / 2, 9 * u);
+  ctx.textAlign = 'start';
 
   const counter = `${index} / ${product.photoCount}`;
   ctx.font = `600 ${3.6 * u}px ${FONT}`;

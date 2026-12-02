@@ -20,11 +20,12 @@ export type DemoProductDefinition = {
   hqPhotos: number[];
   /** Listed as hq, but the hq file is not generated: the app must fall back to `big`. */
   missingHqFiles?: number[];
-  /** Listed in the catalog, but no files at all: a missing thumbnail and a failed photo. */
-  missingPhotos?: number[];
   /** Video quality folder that exists; the app tries 1440p first and falls back. */
   video: '1440p' | '1080p' | null;
 };
+
+/** Bump when regenerating: it versions media URLs and cache keys, so nobody keeps old files. */
+export const DEMO_DATA_UPDATED_AT = '2026-12-02T12:00:00Z';
 
 const range = (count: number) => Array.from({ length: count }, (_, index) => index + 1);
 
@@ -91,7 +92,6 @@ export const DEMO_PRODUCTS: DemoProductDefinition[] = [
     hue: 330,
     photoCount: 7,
     hqPhotos: range(7),
-    missingPhotos: [5],
     video: '1440p',
   },
 ];

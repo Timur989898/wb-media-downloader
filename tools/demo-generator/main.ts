@@ -2,7 +2,7 @@ import { remuxTsToMp4 } from '@/shared/lib/hls/remux-ts';
 
 import { drawPhoto, drawVideoFrame, loadIcon } from './draw';
 import { encodeAudio, encodeVideo } from './encode';
-import { DEMO_PRODUCTS, type DemoProductDefinition } from './products';
+import { DEMO_DATA_UPDATED_AT, DEMO_PRODUCTS, type DemoProductDefinition } from './products';
 import { type ElementaryFrame, TsMuxer } from './ts-muxer';
 
 const PHOTO_SIZES = [
@@ -39,7 +39,6 @@ async function save(path: string, body: BlobPart, type: string) {
 async function renderPhotos(product: DemoProductDefinition, icon: HTMLImageElement) {
   let bytes = 0;
   for (let index = 1; index <= product.photoCount; index += 1) {
-    if (product.missingPhotos?.includes(index)) continue;
     for (const size of PHOTO_SIZES) {
       if (
         size.name === 'hq' &&
@@ -138,18 +137,31 @@ async function verifyVideo(segments: Uint8Array[]) {
   return result;
 }
 
+/**
+ * `?only=photos` re-renders photos and the catalog but keeps the videos: re-encoding gives
+ * byte-different files every time, which would only bloat the repository history.
+ */
+const photosOnly = new URLSearchParams(window.location.search).get('only') === 'photos';
+
 async function generate() {
   const button = document.querySelector<HTMLButtonElement>('#generate');
   if (button) button.disabled = true;
   try {
-    await fetch('/__demo-assets/', { method: 'DELETE' });
-    log('public/demo cleared');
+    if (photosOnly) {
+      for (const { article } of DEMO_PRODUCTS) {
+        await fetch(`/__demo-assets/${article}/images/`, { method: 'DELETE' });
+      }
+      log('photos cleared, videos kept');
+    } else {
+      await fetch('/__demo-assets/', { method: 'DELETE' });
+      log('public/demo cleared');
+    }
 
     for (const product of DEMO_PRODUCTS) {
       const icon = await loadIcon(product);
       const photoBytes = await renderPhotos(product, icon);
       log(`${product.article} ${product.title}: photos ${(photoBytes / 1024).toFixed(0)} KB`);
-      if (product.video) {
+      if (product.video && !photosOnly) {
         const { segments } = await renderVideo(product, icon, product.video);
         const size = segments.reduce((sum, segment) => sum + segment.byteLength, 0);
         log(
@@ -166,7 +178,7 @@ async function generate() {
         photoCount,
         hqPhotos,
         hasVideo: video !== null,
-        updatedAt: '2026-12-02T00:00:00Z',
+        updatedAt: DEMO_DATA_UPDATED_AT,
       })),
     };
     await save('catalog.json', `${JSON.stringify(catalog, null, 2)}\n`, 'application/json');

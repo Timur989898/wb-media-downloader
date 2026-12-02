@@ -22,13 +22,15 @@ export function demoAssetsWriter(): Plugin {
           '',
         );
 
-        if (request.method === 'DELETE' && path === '') {
-          rmSync(DEMO_DIR, { recursive: true, force: true });
+        const target = new URL(path, DEMO_DIR);
+
+        // DELETE / clears everything; DELETE /<folder>/ clears one folder (e.g. a product's images).
+        if (request.method === 'DELETE' && target.href.startsWith(DEMO_DIR.href)) {
+          rmSync(target, { recursive: true, force: true });
           response.end('ok');
           return;
         }
 
-        const target = new URL(path, DEMO_DIR);
         if (
           request.method !== 'POST' ||
           !ALLOWED_FILES.test(path) ||
