@@ -1,6 +1,7 @@
 // Wildberries CDN: route map, static product cards and media URLs.
 export { type CardInfo, fetchCardInfo, parseCardInfo } from './wb/card-info';
 export { type PhotoSize, VIDEO_QUALITIES, type VideoQuality } from './wb/config';
+export { REQUEST_TIMEOUT_MS, shouldRetryRequest } from './wb/http';
 export {
   cardInfoUrl,
   findPhotoHost,

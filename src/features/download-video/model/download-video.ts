@@ -1,6 +1,13 @@
 import type { Product, ProductVideoSource } from '@/entities/product';
 import { retry } from '@/shared/lib/async';
-import { type BlobStore, downloadFiles, HttpError, isRetryableError } from '@/shared/lib/download';
+import {
+  type BlobStore,
+  downloadFiles,
+  fetchWithTimeout,
+  HttpError,
+  isRetryableError,
+  isTimeoutError,
+} from '@/shared/lib/download';
 import {
   type MediaPlaylist,
   parsePlaylist,
@@ -32,14 +39,25 @@ type DownloadVideoOptions = {
   remux?: (segments: ArrayBuffer[], signal?: AbortSignal) => Promise<Blob>;
 };
 
+const PLAYLIST_TIMEOUT_MS = 8000;
+
 async function fetchText(url: string, signal?: AbortSignal) {
-  const response = await fetch(url, { signal: signal ?? null, cache: 'no-cache' });
+  const response = await fetchWithTimeout(url, {
+    timeoutMs: PLAYLIST_TIMEOUT_MS,
+    signal,
+    cache: 'no-cache',
+  });
   if (!response.ok) throw new HttpError(response.status, url);
   return response.text();
 }
 
+// A playlist that doesn't arrive in time means the CDN is unreachable: not worth retrying.
 const fetchPlaylistText = (url: string, signal?: AbortSignal) =>
-  retry(() => fetchText(url, signal), { retries: 2, signal, shouldRetry: isRetryableError });
+  retry(() => fetchText(url, signal), {
+    retries: 2,
+    signal,
+    shouldRetry: (error) => isRetryableError(error) && !isTimeoutError(error),
+  });
 
 /** The best quality that exists: WB doesn't encode every quality for every video. */
 async function resolvePlaylist(sources: readonly ProductVideoSource[], signal?: AbortSignal) {

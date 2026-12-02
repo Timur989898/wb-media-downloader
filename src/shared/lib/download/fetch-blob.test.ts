@@ -51,12 +51,39 @@ describe('fetchBlob', () => {
     await expect(fetchBlob('https://cdn/404.webp')).rejects.toBeInstanceOf(HttpError);
   });
 
+  it('gives up on a transfer that stalls, with a TimeoutError', async () => {
+    // Sends one chunk, then nothing; aborting errors the body like a real fetch would.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_: string, init?: RequestInit) => {
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode('first chunk'));
+            init?.signal?.addEventListener('abort', () => {
+              controller.error(init.signal?.reason);
+            });
+          },
+        });
+        return Promise.resolve(new Response(body));
+      }),
+    );
+    const onProgress = vi.fn();
+
+    const error = await fetchBlob('https://cdn/1.ts', { stallTimeoutMs: 30, onProgress }).catch(
+      (e: unknown) => e,
+    );
+
+    expect(error).toMatchObject({ name: 'TimeoutError' });
+    expect(onProgress).toHaveBeenCalledWith(11, null);
+  });
+
   it('passes the abort signal to fetch', async () => {
     const fetchMock = mockFetch(() => streamedResponse(['x']));
     const controller = new AbortController();
 
     await fetchBlob('https://cdn/1.webp', { signal: controller.signal });
 
-    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(controller.signal);
+    controller.abort();
+    expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
   });
 });

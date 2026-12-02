@@ -12,12 +12,17 @@ export class HttpError extends Error {
   }
 }
 
+/** A request that gave up waiting (see fetchWithTimeout and the stall timeout of fetchBlob). */
+export const isTimeoutError = (error: unknown) =>
+  typeof error === 'object' && error !== null && 'name' in error && error.name === 'TimeoutError';
+
 /**
- * Transient failures worth retrying: network errors, timeouts, rate limiting, server errors.
- * Client errors such as 404 won't change on their own.
+ * Transient failures worth retrying: network errors, stalled transfers, rate limiting, server
+ * errors. Client errors such as 404 won't change on their own.
  */
 export function isRetryableError(error: unknown) {
   if (isAbortError(error)) return false;
+  if (isTimeoutError(error)) return true;
   if (error instanceof HttpError) {
     return error.status >= 500 || error.status === 408 || error.status === 429;
   }

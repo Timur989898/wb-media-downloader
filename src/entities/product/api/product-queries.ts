@@ -1,6 +1,6 @@
 import { type QueryClient, queryOptions } from '@tanstack/react-query';
 
-import { fetchCardInfo, fetchMediaRoutes, findPhotoHost } from '@/shared/api';
+import { fetchCardInfo, fetchMediaRoutes, findPhotoHost, shouldRetryRequest } from '@/shared/api';
 import { HttpError } from '@/shared/lib/download';
 
 import { ProductNotFoundError } from '../model/errors';
@@ -14,6 +14,7 @@ export const mediaRoutesQueryOptions = () =>
     queryFn: ({ signal }) => fetchMediaRoutes(signal),
     // Changes rarely (new storage hosts for new products); loadProduct refreshes it on a miss.
     staleTime: HOUR,
+    retry: shouldRetryRequest,
     meta: { persist: true },
   });
 
@@ -45,5 +46,6 @@ export const productQueryOptions = (article: number) =>
     queryFn: ({ client, signal }) => loadProduct(article, client, signal),
     // Shown instantly on the next visit, then revalidated in the background once stale.
     meta: { persist: true },
-    retry: (failureCount, error) => !(error instanceof ProductNotFoundError) && failureCount < 2,
+    // Not found and timeouts aren't retried: see shouldRetryRequest.
+    retry: shouldRetryRequest,
   });

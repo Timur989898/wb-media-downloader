@@ -97,6 +97,19 @@ describe('productQueryOptions', () => {
     expect(error).toBeInstanceOf(ProductNotFoundError);
   });
 
+  it('does not retry a timeout: WB is most likely unreachable', async () => {
+    const fetchMock = mockFetch(() => {
+      throw new DOMException('The operation timed out.', 'TimeoutError');
+    });
+
+    const error = await createClient()
+      .query(productQueryOptions(NM))
+      .catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ name: 'TimeoutError' });
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
   it('retries transient CDN failures', async () => {
     let cardAttempts = 0;
     mockFetch((url) => {
