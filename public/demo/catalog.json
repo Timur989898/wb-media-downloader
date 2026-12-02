@@ -1,0 +1,100 @@
+{
+  "products": [
+    {
+      "article": 900000000001,
+      "title": "Кроссовки беговые лёгкие",
+      "brand": "Polar Step",
+      "photoCount": 8,
+      "hqPhotos": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "hasVideo": true,
+      "updatedAt": "2026-12-02T00:00:00Z"
+    },
+    {
+      "article": 900000000002,
+      "title": "Худи оверсайз с капюшоном",
+      "brand": "Urban Fox",
+      "photoCount": 6,
+      "hqPhotos": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "hasVideo": true,
+      "updatedAt": "2026-12-02T00:00:00Z"
+    },
+    {
+      "article": 900000000003,
+      "title": "Рюкзак городской 20 л",
+      "brand": "Trail Kit",
+      "photoCount": 5,
+      "hqPhotos": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "hasVideo": false,
+      "updatedAt": "2026-12-02T00:00:00Z"
+    },
+    {
+      "article": 900000000004,
+      "title": "Джинсы прямые классические",
+      "brand": "Denim Lab",
+      "photoCount": 10,
+      "hqPhotos": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "hasVideo": true,
+      "updatedAt": "2026-12-02T00:00:00Z"
+    },
+    {
+      "article": 900000000005,
+      "title": "Кружка керамическая 350 мл",
+      "brand": "Гончарная мастерская",
+      "photoCount": 4,
+      "hqPhotos": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "hasVideo": false,
+      "updatedAt": "2026-12-02T00:00:00Z"
+    },
+    {
+      "article": 900000000006,
+      "title": "Платье миди летнее",
+      "brand": "Sunny Day",
+      "photoCount": 7,
+      "hqPhotos": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "hasVideo": true,
+      "updatedAt": "2026-12-02T00:00:00Z"
+    }
+  ]
+}
