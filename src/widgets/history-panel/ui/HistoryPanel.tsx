@@ -20,6 +20,7 @@ import {
   useClearHistory,
   useRemoveHistoryEntry,
 } from '@/entities/history';
+import { firstPhotoThumbnailUrl, mediaRoutesQueryOptions } from '@/entities/product';
 import type { DataSource } from '@/shared/api';
 import { ConfirmButton } from '@/shared/ui';
 
@@ -30,6 +31,9 @@ type HistoryPanelProps = {
 export function HistoryPanel({ onOpen }: HistoryPanelProps) {
   const titleId = useId();
   const { data: entries } = useQuery(historyQueryOptions());
+  // WB thumbnails need the route map. It comes from the persisted cache or the WB availability
+  // check; the history only reads it and never sends a request of its own.
+  const { data: routes } = useQuery({ ...mediaRoutesQueryOptions(), enabled: false });
   const removeEntry = useRemoveHistoryEntry();
   const clearHistory = useClearHistory();
 
@@ -84,6 +88,14 @@ export function HistoryPanel({ onOpen }: HistoryPanelProps) {
             <HistoryCard
               key={entry.nm}
               entry={entry}
+              thumbnailUrl={
+                entry.photoCount > 0
+                  ? firstPhotoThumbnailUrl(
+                      { source: entry.source, article: entry.nm, version: entry.mediaVersion },
+                      routes,
+                    )
+                  : null
+              }
               onOpen={onOpen}
               onRemove={(nm) => removeEntry.mutate(nm)}
             />

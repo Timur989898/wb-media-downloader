@@ -11,6 +11,7 @@ const product = (nm: number, overrides: Partial<HistoryRecord> = {}): HistoryRec
   brand: 'Brand',
   photoCount: 10,
   hasVideo: false,
+  mediaVersion: '1700000000000',
   ...overrides,
 });
 
@@ -70,6 +71,7 @@ describe('createHistoryStorage', () => {
         'firstViewedAt',
         'hasVideo',
         'lastViewedAt',
+        'mediaVersion',
         'nm',
         'photoCount',
         'source',
@@ -97,6 +99,19 @@ describe('createHistoryStorage', () => {
     await storage.record(legacy as HistoryRecord);
 
     expect((await storage.list())[0]?.source).toBe('wb');
+  });
+
+  it('keeps the media version of the last view, unknown for entries saved before it', async () => {
+    const storage = createStorage();
+    await storage.record(product(1, { mediaVersion: '1' }));
+    await storage.record(product(1, { mediaVersion: '2' }));
+    const legacy: Partial<HistoryRecord> = product(2);
+    delete legacy.mediaVersion;
+    await storage.record(legacy as HistoryRecord);
+
+    const entries = await storage.list();
+    expect(entries.find((entry) => entry.nm === 1)?.mediaVersion).toBe('2');
+    expect(entries.find((entry) => entry.nm === 2)?.mediaVersion).toBeNull();
   });
 
   it('degrades to an empty history when IndexedDB is unavailable', async () => {

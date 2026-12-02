@@ -33,6 +33,7 @@ describe('history queries', () => {
         brand: null,
         photoCount: 3,
         hasVideo: true,
+        mediaVersion: '1',
       }),
     );
     await waitFor(() => expect(result.current.history.data?.map((e) => e.nm)).toEqual([42]));

@@ -2,8 +2,14 @@ import { bestEffort, createDatabaseConnection, runTransaction } from '@/shared/l
 
 import type { HistoryEntry, HistoryRecord } from '../model/types';
 
-/** Entries saved before data sources existed have no `source`: they are WB products. */
-type StoredHistoryEntry = Omit<HistoryEntry, 'source'> & { source?: HistoryEntry['source'] };
+/**
+ * Older entries lack later fields: without `source` they are WB products, without
+ * `mediaVersion` the version is unknown.
+ */
+type StoredHistoryEntry = Omit<HistoryEntry, 'source' | 'mediaVersion'> & {
+  source?: HistoryEntry['source'];
+  mediaVersion?: HistoryEntry['mediaVersion'];
+};
 
 type HistorySchema = {
   entries: { key: number; value: StoredHistoryEntry; indexes: { 'by-last-viewed': number } };
@@ -42,7 +48,11 @@ export function createHistoryStorage({
         const entries = await database.getAllFromIndex('entries', 'by-last-viewed');
         return entries
           .reverse()
-          .map(({ source = 'wb', ...entry }): HistoryEntry => ({ ...entry, source }));
+          .map(({ source = 'wb', mediaVersion = null, ...entry }): HistoryEntry => ({
+            ...entry,
+            source,
+            mediaVersion,
+          }));
       },
       [] as HistoryEntry[],
     );
@@ -69,6 +79,7 @@ export function createHistoryStorage({
             brand: snapshot.brand,
             photoCount: snapshot.photoCount,
             hasVideo: snapshot.hasVideo,
+            mediaVersion: snapshot.mediaVersion,
             firstViewedAt: previous?.firstViewedAt ?? timestamp,
             lastViewedAt: timestamp,
           });

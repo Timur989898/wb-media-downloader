@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,6 +14,7 @@ const product = (nm: number, overrides: Partial<HistoryRecord> = {}): HistoryRec
   brand: null,
   photoCount: 3,
   hasVideo: false,
+  mediaVersion: '1',
   ...overrides,
 });
 
@@ -61,6 +62,32 @@ describe('HistoryPanel', () => {
     expect(within(card).getByText('19 фото')).toBeInTheDocument();
     expect(within(card).getByText('видео')).toBeInTheDocument();
     expect(cardTitles()).toEqual(['Кроссовки', 'Товар 1']);
+  });
+
+  it('shows the first photo of each product, keeping the placeholder if it fails', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    await seedHistory(
+      product(900000000001, { source: 'demo', title: 'Кроссовки', mediaVersion: '7' }),
+      product(2, { photoCount: 0 }),
+      product(3),
+    );
+    renderPanel();
+
+    const demo = await screen.findByRole('button', { name: /^Кроссовки/ });
+    const image = demo.querySelector('img');
+    if (!image) throw new Error('The thumbnail is missing');
+    expect(image.getAttribute('src')).toMatch(
+      /\/demo\/900000000001\/images\/c246x328\/1\.webp\?v=7$/,
+    );
+
+    fireEvent.error(image);
+    expect(demo.querySelector('img')).toBeNull();
+
+    // No photos, or a WB product while the route map is unknown: the placeholder, no request.
+    for (const name of [/^Товар 2/, /^Товар 3/]) {
+      expect(screen.getByRole('button', { name }).querySelector('img')).toBeNull();
+    }
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it('opens a product on click', async () => {

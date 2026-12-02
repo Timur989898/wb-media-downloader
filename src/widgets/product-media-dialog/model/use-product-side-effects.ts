@@ -18,6 +18,7 @@ export function useRecordViewedProduct(product: Product) {
       brand: product.brand,
       photoCount: product.photos.length,
       hasVideo: product.video !== null,
+      mediaVersion: product.version,
     });
   }, [product, record]);
 }

@@ -1,4 +1,5 @@
-import { Badge, CloseButton, Group, Text, ThemeIcon, UnstyledButton } from '@mantine/core';
+import { useState } from 'react';
+import { Badge, CloseButton, Group, Text, UnstyledButton } from '@mantine/core';
 import { IconPhoto, IconVideo } from '@tabler/icons-react';
 
 import { formatDateTime, formatRelativeTime } from '@/shared/lib/format';
@@ -8,19 +9,19 @@ import classes from './HistoryCard.module.css';
 
 type HistoryCardProps = {
   entry: HistoryEntry;
+  /** The product's first photo; the placeholder stays while it loads or if it can't. */
+  thumbnailUrl: string | null;
   onOpen: (nm: number, source: HistoryEntry['source']) => void;
   onRemove: (nm: number) => void;
 };
 
-export function HistoryCard({ entry, onOpen, onRemove }: HistoryCardProps) {
+export function HistoryCard({ entry, thumbnailUrl, onOpen, onRemove }: HistoryCardProps) {
   const title = entry.title ?? `Товар ${entry.nm}`;
 
   return (
     <div className={classes.card}>
       <UnstyledButton className={classes.open} onClick={() => onOpen(entry.nm, entry.source)}>
-        <ThemeIcon size={48} radius="md" variant="light" aria-hidden>
-          <IconPhoto size={24} stroke={1.5} />
-        </ThemeIcon>
+        <Thumbnail key={thumbnailUrl} url={thumbnailUrl} />
 
         <div className={classes.body}>
           <Text fw={600} size="sm" lineClamp={2}>
@@ -66,6 +67,27 @@ export function HistoryCard({ entry, onOpen, onRemove }: HistoryCardProps) {
         aria-label={`Удалить «${title}» из истории`}
         onClick={() => onRemove(entry.nm)}
       />
+    </div>
+  );
+}
+
+/** Keyed by URL by the caller, so a new URL gets a fresh attempt. */
+function Thumbnail({ url }: { url: string | null }) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div className={classes.thumbnail} aria-hidden>
+      <IconPhoto size={22} stroke={1.5} />
+      {url && !failed && (
+        <img
+          className={classes.thumbnailImage}
+          src={url}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+        />
+      )}
     </div>
   );
 }
