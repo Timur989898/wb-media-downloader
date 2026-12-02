@@ -30,3 +30,20 @@ export function isRetryableError(error: unknown) {
   // A CORS rejection looks the same and is retried in vain, but it can't be told apart.
   return error instanceof TypeError;
 }
+
+export type NetworkErrorKind = 'not-found' | 'unreachable' | 'other';
+
+/** The innermost `cause`: aggregate errors keep the original failure there. */
+const rootCause = (error: unknown): unknown =>
+  error instanceof Error && error.cause !== undefined ? rootCause(error.cause) : error;
+
+/**
+ * What a failed request means for the user: the file doesn't exist, the server can't be
+ * reached (timeout or dropped connection), or something else.
+ */
+export function classifyNetworkError(error: unknown): NetworkErrorKind {
+  const cause = rootCause(error);
+  if (cause instanceof HttpError && cause.status === 404) return 'not-found';
+  if (isTimeoutError(cause) || cause instanceof TypeError) return 'unreachable';
+  return 'other';
+}

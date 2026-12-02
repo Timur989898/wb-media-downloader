@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import type { Product } from '@/entities/product';
 import { isAbortError } from '@/shared/lib/async';
-import { saveFile } from '@/shared/lib/download';
+import { classifyNetworkError, saveFile } from '@/shared/lib/download';
 import { formatBytes } from '@/shared/lib/format';
 import { UnsupportedPlaylistError } from '@/shared/lib/hls';
 import { mediaCache, mediaCacheQueryKey } from '@/shared/lib/media-cache';
@@ -19,7 +19,14 @@ import {
 const describeError = (error: unknown) => {
   if (error instanceof VideoUnavailableError) return 'Видео нет ни в одном из качеств';
   if (error instanceof UnsupportedPlaylistError) return 'Этот формат видео не поддерживается';
-  return 'Проверьте соединение и попробуйте ещё раз';
+  switch (classifyNetworkError(error)) {
+    case 'not-found':
+      return 'Части видео нет на сервере Wildberries';
+    case 'unreachable':
+      return 'Нет связи с сервером Wildberries: проверьте подключение или VPN';
+    case 'other':
+      return 'Попробуйте ещё раз';
+  }
 };
 
 /** Downloads the product video as an MP4 and hands it to the browser. */
