@@ -70,7 +70,19 @@ describe('HistoryPanel', () => {
 
     await user.click(await screen.findByRole('button', { name: /^Товар 604174866/ }));
 
-    expect(onOpen).toHaveBeenCalledWith(604174866);
+    expect(onOpen).toHaveBeenCalledWith(604174866, 'wb');
+  });
+
+  it('marks demo products and opens them in the demo mode', async () => {
+    const user = userEvent.setup();
+    await seedHistory(product(900000000001, { source: 'demo', title: 'Кроссовки беговые' }));
+    const onOpen = renderPanel();
+
+    const card = await screen.findByRole('button', { name: /^Кроссовки беговые/ });
+    expect(within(card).getByText('демо')).toBeInTheDocument();
+
+    await user.click(card);
+    expect(onOpen).toHaveBeenCalledWith(900000000001, 'demo');
   });
 
   it('removes a single product', async () => {

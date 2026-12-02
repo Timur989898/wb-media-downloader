@@ -2,18 +2,29 @@ import { Suspense, useEffect } from 'react';
 import { Container, Stack, Text, Title } from '@mantine/core';
 
 import { HistoryPanel } from '@/widgets/history-panel';
+import { DemoModeBanner, DemoModeLink } from '@/features/demo-mode';
 import { SearchForm } from '@/features/search-product';
 import { parseArticle } from '@/entities/product';
-import { useSearchParam } from '@/shared/lib/search-params';
+import type { DataSource } from '@/shared/api';
+import { setSearchParams, useSearchParam } from '@/shared/lib/search-params';
 
 import classes from './HomePage.module.css';
 import { prefetchProductMediaDialog, ProductMediaDialog } from './lazy-product-media-dialog';
 
 export function HomePage() {
-  // The opened article lives in the URL (?article=…), so it survives reloads and can be shared.
-  const [articleParam, setArticleParam] = useSearchParam('article');
+  // The opened article and the data source live in the URL (?article=…&source=demo), so they
+  // survive reloads and links can be shared.
+  const [articleParam] = useSearchParam('article');
+  const [sourceParam] = useSearchParam('source');
   const article = articleParam === null ? null : parseArticle(articleParam);
-  const openArticle = (nm: number) => setArticleParam(String(nm));
+  const source: DataSource = sourceParam === 'demo' ? 'demo' : 'wb';
+
+  const openArticle = (nm: number, from: DataSource = source) => {
+    setSearchParams({ article: String(nm), source: from === 'demo' ? 'demo' : null });
+  };
+  const setDemoMode = (enabled: boolean) => {
+    setSearchParams({ source: enabled ? 'demo' : null, article: null });
+  };
 
   useEffect(prefetchProductMediaDialog, []);
 
@@ -33,21 +44,35 @@ export function HomePage() {
             </Stack>
             <div className={classes.search}>
               {/* Keyed by article: opening one from history resets the field to it. */}
-              <SearchForm key={article ?? 'none'} defaultArticle={article} onSubmit={openArticle} />
+              <SearchForm
+                key={article ?? 'none'}
+                defaultArticle={article}
+                onSubmit={(nm) => openArticle(nm)}
+              />
             </div>
           </Stack>
 
+          {source === 'demo' && (
+            <DemoModeBanner
+              onOpen={(nm) => openArticle(nm, 'demo')}
+              onExit={() => setDemoMode(false)}
+            />
+          )}
+
           <HistoryPanel onOpen={openArticle} />
+
+          {source === 'wb' && <DemoModeLink onOpen={() => setDemoMode(true)} />}
         </Stack>
       </Container>
 
       {article !== null && (
         <Suspense fallback={null}>
           <ProductMediaDialog
-            key={article}
+            key={`${source}:${article}`}
             article={article}
+            source={source}
             // Replace, not push: Back after closing returns to where the user came from.
-            onClose={() => setArticleParam(null, { replace: true })}
+            onClose={() => setSearchParams({ article: null }, { replace: true })}
           />
         </Suspense>
       )}

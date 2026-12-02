@@ -12,10 +12,31 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-type SetSearchParamOptions = {
+type SetSearchParamsOptions = {
   /** Replace the current history entry instead of adding one (e.g. while typing). */
   replace?: boolean;
 };
+
+/**
+ * Updates several URL search params in one history entry: `null` removes a param, others are
+ * kept. Subscribed components re-render.
+ */
+export function setSearchParams(
+  patch: Record<string, string | null>,
+  { replace = false }: SetSearchParamsOptions = {},
+) {
+  const url = new URL(window.location.href);
+  for (const [name, value] of Object.entries(patch)) {
+    if (value === null) url.searchParams.delete(name);
+    else url.searchParams.set(name, value);
+  }
+  if (url.href === window.location.href) return;
+
+  window.history[replace ? 'replaceState' : 'pushState'](window.history.state, '', url);
+  listeners.forEach((listener) => {
+    listener();
+  });
+}
 
 /**
  * A single URL search param as React state: shareable links and back/forward navigation,
@@ -27,19 +48,8 @@ export function useSearchParam(name: string) {
   );
 
   const setValue = useCallback(
-    (next: string | null, { replace = false }: SetSearchParamOptions = {}) => {
-      const url = new URL(window.location.href);
-      if (next === null) {
-        url.searchParams.delete(name);
-      } else {
-        url.searchParams.set(name, next);
-      }
-      if (url.href === window.location.href) return;
-
-      window.history[replace ? 'replaceState' : 'pushState'](window.history.state, '', url);
-      listeners.forEach((listener) => {
-        listener();
-      });
+    (next: string | null, options?: SetSearchParamsOptions) => {
+      setSearchParams({ [name]: next }, options);
     },
     [name],
   );

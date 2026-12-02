@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { useSearchParam } from './use-search-param';
+import { setSearchParams, useSearchParam } from './use-search-param';
 
 describe('useSearchParam', () => {
   afterEach(() => window.history.replaceState(null, '', '/'));
@@ -38,5 +38,19 @@ describe('useSearchParam', () => {
     });
 
     expect(result.current[0]).toBe('1');
+  });
+});
+
+describe('setSearchParams', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('changes several params in a single history entry', () => {
+    window.history.replaceState(null, '', '/?article=1&tab=photos');
+    const lengthBefore = window.history.length;
+
+    setSearchParams({ article: '2', source: 'demo', tab: null });
+
+    expect(window.location.search).toBe('?article=2&source=demo');
+    expect(window.history.length).toBe(lengthBefore + 1);
   });
 });

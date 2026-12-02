@@ -5,6 +5,7 @@ import { IconAlertTriangle, IconSearchOff } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 
 import { ProductNotFoundError, productQueryOptions } from '@/entities/product';
+import type { DataSource } from '@/shared/api';
 import { ErrorBoundary } from '@/shared/ui';
 
 import { ProductMedia } from './ProductMedia';
@@ -12,15 +13,17 @@ import classes from './ProductMediaDialog.module.css';
 
 type ProductMediaDialogProps = {
   article: number;
+  source: DataSource;
   onClose: () => void;
 };
 
-const useProductQuery = (article: number) => useQuery(productQueryOptions(article));
+const useProductQuery = (article: number, source: DataSource) =>
+  useQuery(productQueryOptions(article, source));
 
 /** Photos and video of a product, with selection and downloads. Mount with `key={article}`. */
-export function ProductMediaDialog({ article, onClose }: ProductMediaDialogProps) {
+export function ProductMediaDialog({ article, source, onClose }: ProductMediaDialogProps) {
   const isMobile = useMediaQuery('(max-width: 36em)');
-  const query = useProductQuery(article);
+  const query = useProductQuery(article, source);
 
   return (
     <Modal.Root opened onClose={onClose} fullScreen={isMobile} size="64rem" radius="lg">
@@ -41,7 +44,7 @@ export function ProductMediaDialog({ article, onClose }: ProductMediaDialogProps
             />
           )}
         >
-          <DialogBody article={article} query={query} onClose={onClose} />
+          <DialogBody article={article} source={source} query={query} onClose={onClose} />
         </ErrorBoundary>
       </Modal.Content>
     </Modal.Root>
@@ -50,11 +53,12 @@ export function ProductMediaDialog({ article, onClose }: ProductMediaDialogProps
 
 type DialogBodyProps = {
   article: number;
+  source: DataSource;
   query: ReturnType<typeof useProductQuery>;
   onClose: () => void;
 };
 
-function DialogBody({ article, query, onClose }: DialogBodyProps) {
+function DialogBody({ article, source, query, onClose }: DialogBodyProps) {
   if (query.data) {
     return (
       <ProductMedia
@@ -70,6 +74,7 @@ function DialogBody({ article, query, onClose }: DialogBodyProps) {
     return (
       <ErrorState
         article={article}
+        source={source}
         notFound={query.error instanceof ProductNotFoundError}
         onRetry={() => void query.refetch()}
         onClose={onClose}
@@ -155,12 +160,13 @@ function MessageState({ title, icon, color, heading, text, actions }: MessageSta
 
 type ErrorStateProps = {
   article: number;
+  source: DataSource;
   notFound: boolean;
   onRetry: () => void;
   onClose: () => void;
 };
 
-function ErrorState({ article, notFound, onRetry, onClose }: ErrorStateProps) {
+function ErrorState({ article, source, notFound, onRetry, onClose }: ErrorStateProps) {
   const close: MessageAction = { label: 'Закрыть', onClick: onClose, variant: 'default' };
   return notFound ? (
     <MessageState
@@ -168,7 +174,11 @@ function ErrorState({ article, notFound, onRetry, onClose }: ErrorStateProps) {
       icon={<IconSearchOff size={28} />}
       color="gray"
       heading="Товар не найден"
-      text="Проверьте артикул: у Wildberries нет карточки с таким номером."
+      text={
+        source === 'demo'
+          ? 'В демо-режиме доступны только товары-примеры: выберите один из них на главной.'
+          : 'Проверьте артикул: у Wildberries нет карточки с таким номером.'
+      }
       actions={[close]}
     />
   ) : (

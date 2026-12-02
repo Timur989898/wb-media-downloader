@@ -20,10 +20,11 @@ import {
   useClearHistory,
   useRemoveHistoryEntry,
 } from '@/entities/history';
+import type { DataSource } from '@/shared/api';
 import { ConfirmButton } from '@/shared/ui';
 
 type HistoryPanelProps = {
-  onOpen: (nm: number) => void;
+  onOpen: (nm: number, source: DataSource) => void;
 };
 
 export function HistoryPanel({ onOpen }: HistoryPanelProps) {

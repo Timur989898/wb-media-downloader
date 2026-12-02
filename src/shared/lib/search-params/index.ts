@@ -1,1 +1,1 @@
-export { useSearchParam } from './use-search-param';
+export { setSearchParams, useSearchParam } from './use-search-param';

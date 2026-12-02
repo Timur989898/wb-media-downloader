@@ -8,7 +8,7 @@ import classes from './HistoryCard.module.css';
 
 type HistoryCardProps = {
   entry: HistoryEntry;
-  onOpen: (nm: number) => void;
+  onOpen: (nm: number, source: HistoryEntry['source']) => void;
   onRemove: (nm: number) => void;
 };
 
@@ -17,7 +17,7 @@ export function HistoryCard({ entry, onOpen, onRemove }: HistoryCardProps) {
 
   return (
     <div className={classes.card}>
-      <UnstyledButton className={classes.open} onClick={() => onOpen(entry.nm)}>
+      <UnstyledButton className={classes.open} onClick={() => onOpen(entry.nm, entry.source)}>
         <ThemeIcon size={48} radius="md" variant="light" aria-hidden>
           <IconPhoto size={24} stroke={1.5} />
         </ThemeIcon>
@@ -33,6 +33,11 @@ export function HistoryCard({ entry, onOpen, onRemove }: HistoryCardProps) {
             <Badge size="sm" variant="light" color="gray" leftSection={<IconPhoto size={12} />}>
               {entry.photoCount} фото
             </Badge>
+            {entry.source === 'demo' && (
+              <Badge size="sm" variant="outline" color="orange">
+                демо
+              </Badge>
+            )}
             {entry.hasVideo && (
               <Badge size="sm" variant="light" leftSection={<IconVideo size={12} />}>
                 видео

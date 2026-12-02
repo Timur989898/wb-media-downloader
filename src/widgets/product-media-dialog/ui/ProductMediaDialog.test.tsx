@@ -42,7 +42,7 @@ describe('ProductMediaDialog', () => {
 
   it('shows the product with all photos selected and records it in history', async () => {
     serveCdn(() => Response.json(card));
-    renderWithProviders(<ProductMediaDialog article={NM} onClose={vi.fn()} />);
+    renderWithProviders(<ProductMediaDialog article={NM} source="wb" onClose={vi.fn()} />);
 
     expect(
       await screen.findByRole('heading', { name: 'Джинсы бананы широкие' }),
@@ -62,7 +62,7 @@ describe('ProductMediaDialog', () => {
   it('disables photo download when nothing is selected', async () => {
     const user = userEvent.setup();
     serveCdn(() => Response.json(card));
-    renderWithProviders(<ProductMediaDialog article={NM} onClose={vi.fn()} />);
+    renderWithProviders(<ProductMediaDialog article={NM} source="wb" onClose={vi.fn()} />);
 
     await user.click(await screen.findByRole('checkbox', { name: 'Выбрать все' }));
 
@@ -73,7 +73,7 @@ describe('ProductMediaDialog', () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     serveCdn(() => new Response(null, { status: 404 }));
-    renderWithProviders(<ProductMediaDialog article={NM} onClose={onClose} />);
+    renderWithProviders(<ProductMediaDialog article={NM} source="wb" onClose={onClose} />);
 
     expect(await screen.findByText('Товар не найден')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Повторить' })).not.toBeInTheDocument();
