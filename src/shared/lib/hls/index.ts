@@ -1,3 +1,4 @@
+export { flattenFragmentedMp4 } from './flatten-mp4';
 export {
   type MasterPlaylist,
   type MediaPlaylist,

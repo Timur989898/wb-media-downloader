@@ -2,12 +2,12 @@ import { vi } from 'vitest';
 
 const encoder = new TextEncoder();
 
-/** A response whose body arrives in the given chunks, like a real network stream. */
+/** A response whose body arrives in the given chunks (text or bytes), like a real network stream. */
 export function streamedResponse(
-  chunks: string[],
+  chunks: (string | Uint8Array)[],
   { status = 200, contentType = 'image/webp', withLength = true } = {},
 ) {
-  const bytes = chunks.map((chunk) => encoder.encode(chunk));
+  const bytes = chunks.map((chunk) => (typeof chunk === 'string' ? encoder.encode(chunk) : chunk));
   const length = bytes.reduce((sum, chunk) => sum + chunk.byteLength, 0);
   const headers = new Headers({ 'content-type': contentType });
   if (withLength) headers.set('content-length', String(length));
