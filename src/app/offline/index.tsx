@@ -1,11 +1,33 @@
 import { Badge } from '@mantine/core';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { setupWorker } from 'msw/browser';
 
 type Manifest = Record<string, { file: string; contentType: string }>;
 
 // Served by tools/vite-plugin-wb-offline.ts.
 const FIXTURES_PATH = '/__wb-offline/';
+
+// A simulated connection, so loading states and progress bars behave as they would online
+// instead of finishing instantly from local files.
+const LATENCY_MS = 150;
+const BYTES_PER_SECOND = 1.5 * 1024 * 1024;
+const CHUNK_BYTES = 64 * 1024;
+
+/** Streams the body at BYTES_PER_SECOND; pull-based, so a cancelled download stops it. */
+const pacedBody = (bytes: Uint8Array) => {
+  let offset = 0;
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      if (offset >= bytes.byteLength) {
+        controller.close();
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, (CHUNK_BYTES / BYTES_PER_SECOND) * 1000));
+      controller.enqueue(bytes.slice(offset, offset + CHUNK_BYTES));
+      offset += CHUNK_BYTES;
+    },
+  });
+};
 
 /**
  * Dev-only (`pnpm dev:offline`): answers every WB CDN request from responses recorded in a HAR,
@@ -24,9 +46,14 @@ export async function startOfflineMode() {
         return new HttpResponse(null, { status: 404 });
       }
 
-      const file = await fetch(FIXTURES_PATH + entry.file);
-      return new HttpResponse(await file.arrayBuffer(), {
-        headers: { 'content-type': entry.contentType, 'access-control-allow-origin': '*' },
+      const [file] = await Promise.all([fetch(FIXTURES_PATH + entry.file), delay(LATENCY_MS)]);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      return new HttpResponse(pacedBody(bytes), {
+        headers: {
+          'content-type': entry.contentType,
+          'content-length': String(bytes.byteLength),
+          'access-control-allow-origin': '*',
+        },
       });
     }),
   );
