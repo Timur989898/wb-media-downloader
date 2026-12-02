@@ -9,8 +9,12 @@ const HOUR = 60 * 60 * 1000;
 /** Persisted queries older than this are dropped on restore. */
 export const PERSIST_MAX_AGE = 24 * HOUR;
 
-/** Bump when the shape of persisted query data changes, so stale caches are discarded. */
-const PERSISTED_CACHE_VERSION = '1';
+/**
+ * Bump when the shape or meaning of persisted query data changes, so caches written by an
+ * older version are discarded instead of shown. History:
+ * 2 — brands are NFKC-normalized ("🄾🄱🄾" → "OBO").
+ */
+const PERSISTED_CACHE_VERSION = '2';
 
 const storage = createKeyValueStore<string>('wb-query-cache');
 
