@@ -48,7 +48,9 @@ export function toProduct(
   return {
     article,
     title: textOrNull(card.imt_name),
-    brand: textOrNull(card.selling?.brand_name),
+    // Sellers style brands with lookalike Unicode (e.g. "🄾🄱🄾"), which many fonts lack; NFKC
+    // maps them to plain letters. Not applied to titles, where it would also turn "м²" into "м2".
+    brand: textOrNull(card.selling?.brand_name?.normalize('NFKC')),
     photos,
     video: videoHost
       ? {

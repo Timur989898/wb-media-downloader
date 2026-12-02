@@ -92,6 +92,18 @@ describe('toProduct', () => {
     });
   });
 
+  it('shows stylized brand letters as plain ones, but keeps the title as is', () => {
+    const product = toProduct(
+      NM,
+      card({ imt_name: 'Плитка 1 м²', selling: { brand_name: '🄾🄱🄾' } }),
+      routes,
+      PHOTO_HOST,
+    );
+
+    expect(product.brand).toBe('OBO');
+    expect(product.title).toBe('Плитка 1 м²');
+  });
+
   it('caps an implausible photo count', () => {
     const { photos } = toProduct(
       NM,
