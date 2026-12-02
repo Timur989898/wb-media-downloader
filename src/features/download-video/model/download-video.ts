@@ -9,6 +9,7 @@ import {
   isRetryableError,
   isTimeoutError,
 } from '@/shared/lib/download';
+import { hashString } from '@/shared/lib/hash';
 import {
   type MediaPlaylist,
   parsePlaylist,
@@ -89,11 +90,6 @@ async function resolvePlaylist(sources: readonly ProductVideoSource[], signal?: 
   throw new VideoUnavailableError('No video quality is available');
 }
 
-async function sha256Hex(text: string) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-
 const segmentUrls = (playlist: MediaPlaylist) => [
   ...(playlist.initSegmentUrl ? [playlist.initSegmentUrl] : []),
   ...playlist.segments.map((segment) => segment.url),
@@ -114,7 +110,7 @@ export async function downloadVideo(
 
   // The playlist lists the encoded segments, so its content identifies the resulting file:
   // an unchanged video is reused without downloading, a re-uploaded one gets a new entry.
-  const cacheKey = `video:${product.source}:${product.article}:${await sha256Hex(text)}`;
+  const cacheKey = `video:${product.source}:${product.article}:${hashString(text)}`;
   const cached = await cache?.get(cacheKey);
   if (cached) {
     return { file: cached, fileName, quality, fromCache: true };
