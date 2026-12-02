@@ -24,11 +24,12 @@ export type DemoCatalogProduct = v.InferOutput<typeof DemoProductSchema>;
 const demoUrl = (path: string) =>
   new URL(`${import.meta.env.BASE_URL}demo/${path}`, window.location.href).href;
 
-export const demoPhotoUrl = (article: number, size: string, index: number) =>
-  demoUrl(`${article}/images/${size}/${index}.webp`);
+// `v` busts browser and CDN caches when regenerated files keep their paths, as on WB.
+export const demoPhotoUrl = (article: number, size: string, index: number, version: string) =>
+  demoUrl(`${article}/images/${size}/${index}.webp?v=${version}`);
 
-export const demoPlaylistUrl = (article: number, quality: string) =>
-  demoUrl(`${article}/hls/${quality}/index.m3u8`);
+export const demoPlaylistUrl = (article: number, quality: string, version: string) =>
+  demoUrl(`${article}/hls/${quality}/index.m3u8?v=${version}`);
 
 export async function fetchDemoCatalog(signal?: AbortSignal) {
   const url = demoUrl('catalog.json');

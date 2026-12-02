@@ -34,17 +34,18 @@ describe('demo products', () => {
       title: 'Кроссовки беговые',
       brand: 'Polar Step',
     });
+    const v = `?v=${Date.parse('2026-12-02T00:00:00Z')}`;
     expect(product.photos[0]).toEqual({
       index: 1,
-      thumbnailUrl: `${window.location.origin}/demo/900000000001/images/c246x328/1.webp`,
+      thumbnailUrl: `${window.location.origin}/demo/900000000001/images/c246x328/1.webp${v}`,
       originalUrls: [
-        `${window.location.origin}/demo/900000000001/images/hq/1.webp`,
-        `${window.location.origin}/demo/900000000001/images/big/1.webp`,
+        `${window.location.origin}/demo/900000000001/images/hq/1.webp${v}`,
+        `${window.location.origin}/demo/900000000001/images/big/1.webp${v}`,
       ],
     });
     expect(product.photos[1]?.originalUrls).toHaveLength(1);
     expect(product.video?.sources[0]?.playlistUrl).toBe(
-      `${window.location.origin}/demo/900000000001/hls/1440p/index.m3u8`,
+      `${window.location.origin}/demo/900000000001/hls/1440p/index.m3u8${v}`,
     );
   });
 
