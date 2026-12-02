@@ -1,6 +1,7 @@
 import { Container, Stack, Text, Title } from '@mantine/core';
 
 import { HistoryPanel } from '@/widgets/history-panel';
+import { ProductMediaDialog } from '@/widgets/product-media-dialog';
 import { SearchForm } from '@/features/search-product';
 import { parseArticle } from '@/entities/product';
 import { useSearchParam } from '@/shared/lib/search-params';
@@ -36,6 +37,15 @@ export function HomePage() {
           <HistoryPanel onOpen={openArticle} />
         </Stack>
       </Container>
+
+      {article !== null && (
+        <ProductMediaDialog
+          key={article}
+          article={article}
+          // Replace, not push: Back after closing returns to where the user came from.
+          onClose={() => setArticleParam(null, { replace: true })}
+        />
+      )}
     </main>
   );
 }

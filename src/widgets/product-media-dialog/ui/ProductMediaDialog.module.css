@@ -1,0 +1,33 @@
+.header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--mantine-spacing-sm);
+  padding-bottom: var(--mantine-spacing-sm);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.title {
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.body {
+  padding-top: var(--mantine-spacing-md);
+}
+
+.skeletonTile {
+  aspect-ratio: 3 / 4;
+  height: auto;
+}
+
+.refreshIcon[data-fetching] {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
