@@ -25,7 +25,11 @@ from Russia; everyone else gets a demo mode.
 
 ## Try it
 
-Requires Node.js 22+ and pnpm.
+Online: **[timur989898.github.io/wb-media-downloader](https://timur989898.github.io/wb-media-downloader/)**
+works with real WB data from Russia. The
+**[demo mode](https://timur989898.github.io/wb-media-downloader/?source=demo)** works from anywhere.
+
+Locally, with Node.js 22+ and pnpm:
 
 ```bash
 pnpm install
