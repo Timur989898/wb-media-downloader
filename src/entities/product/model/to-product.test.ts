@@ -83,6 +83,7 @@ describe('toProduct', () => {
     );
 
     expect(product).toEqual({
+      source: 'wb',
       article: NM,
       title: null,
       brand: null,

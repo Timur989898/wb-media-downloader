@@ -46,6 +46,7 @@ export function toProduct(
   const videoHost = card.media?.has_video ? findVideoHost(routes.videos, article) : null;
 
   return {
+    source: 'wb',
     article,
     title: textOrNull(card.imt_name),
     // Sellers style brands with lookalike Unicode (e.g. "🄾🄱🄾"), which many fonts lack; NFKC

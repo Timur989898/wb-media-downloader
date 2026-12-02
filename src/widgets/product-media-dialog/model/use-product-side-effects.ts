@@ -13,6 +13,7 @@ export function useRecordViewedProduct(product: Product) {
   useEffect(() => {
     record({
       nm: product.article,
+      source: product.source,
       title: product.title,
       brand: product.brand,
       photoCount: product.photos.length,

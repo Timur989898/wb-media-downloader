@@ -13,8 +13,9 @@ export const PERSIST_MAX_AGE = 24 * HOUR;
  * Bump when the shape or meaning of persisted query data changes, so caches written by an
  * older version are discarded instead of shown. History:
  * 2 — brands are NFKC-normalized ("🄾🄱🄾" → "OBO").
+ * 3 — products carry their data source; product query keys include it.
  */
-const PERSISTED_CACHE_VERSION = '2';
+const PERSISTED_CACHE_VERSION = '3';
 
 const storage = createKeyValueStore<string>('wb-query-cache');
 

@@ -6,6 +6,7 @@ import { createHistoryStorage } from './history-storage';
 
 const product = (nm: number, overrides: Partial<HistoryRecord> = {}): HistoryRecord => ({
   nm,
+  source: 'wb',
   title: `Product ${nm}`,
   brand: 'Brand',
   photoCount: 10,
@@ -64,7 +65,16 @@ describe('createHistoryStorage', () => {
     await storage.record(fullProduct);
 
     expect(Object.keys((await storage.list())[0] ?? {}).sort()).toEqual(
-      ['brand', 'firstViewedAt', 'hasVideo', 'lastViewedAt', 'nm', 'photoCount', 'title'].sort(),
+      [
+        'brand',
+        'firstViewedAt',
+        'hasVideo',
+        'lastViewedAt',
+        'nm',
+        'photoCount',
+        'source',
+        'title',
+      ].sort(),
     );
   });
 
@@ -78,6 +88,15 @@ describe('createHistoryStorage', () => {
 
     await storage.clear();
     await expect(storage.list()).resolves.toEqual([]);
+  });
+
+  it('reads entries saved before data sources existed as WB products', async () => {
+    const storage = createStorage();
+    const legacy: Partial<HistoryRecord> = product(1);
+    delete legacy.source;
+    await storage.record(legacy as HistoryRecord);
+
+    expect((await storage.list())[0]?.source).toBe('wb');
   });
 
   it('degrades to an empty history when IndexedDB is unavailable', async () => {

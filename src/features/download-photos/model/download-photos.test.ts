@@ -11,6 +11,7 @@ import { downloadPhotos, photoFileName } from './download-photos';
 const cdn = 'https://basket-30.wbbasket.ru/vol6041/part604174/604174866/images';
 
 const product = (version = '1'): Product => ({
+  source: 'wb',
   article: 604174866,
   title: 'Джинсы',
   brand: null,
@@ -95,7 +96,7 @@ describe('downloadPhotos', () => {
 
     await downloadPhotos(product('2'), product('2').photos, { cache });
     expect(fetchMock).toHaveBeenCalledTimes(6);
-    expect(cache.keys()).toContain('photo:604174866:2:1');
+    expect(cache.keys()).toContain('photo:wb:604174866:2:1');
   });
 });
 

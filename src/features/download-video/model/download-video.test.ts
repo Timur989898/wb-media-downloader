@@ -16,7 +16,15 @@ const product = (
       playlistUrl: `${HLS}/${quality}/index.m3u8`,
     })),
   },
-): Product => ({ article: 604174866, title: null, brand: null, photos: [], version: '1', video });
+): Product => ({
+  source: 'wb',
+  article: 604174866,
+  title: null,
+  brand: null,
+  photos: [],
+  version: '1',
+  video,
+});
 
 const tsPlaylist = ['#EXTM3U', '#EXTINF:4,', '1.ts', '#EXTINF:2,', '2.ts', '#EXT-X-ENDLIST'].join(
   '\n',

@@ -1,6 +1,10 @@
+import type { DataSource } from '@/shared/api';
+
 export type HistoryEntry = {
   /** Product article (WB `nm` id), unique per entry. */
   nm: number;
+  /** Demo products are listed too, marked, and open in the demo mode. */
+  source: DataSource;
   title: string | null;
   brand: string | null;
   photoCount: number;

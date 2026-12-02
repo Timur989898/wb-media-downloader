@@ -1,9 +1,17 @@
 import { type QueryClient, queryOptions } from '@tanstack/react-query';
 
-import { fetchCardInfo, fetchMediaRoutes, findPhotoHost, shouldRetryRequest } from '@/shared/api';
+import {
+  type DataSource,
+  fetchCardInfo,
+  fetchDemoCatalog,
+  fetchMediaRoutes,
+  findPhotoHost,
+  shouldRetryRequest,
+} from '@/shared/api';
 import { HttpError } from '@/shared/lib/download';
 
 import { ProductNotFoundError } from '../model/errors';
+import { toDemoProduct } from '../model/to-demo-product';
 import { toProduct } from '../model/to-product';
 
 const HOUR = 60 * 60 * 1000;
@@ -40,12 +48,32 @@ async function loadProduct(article: number, client: QueryClient, signal: AbortSi
   }
 }
 
-export const productQueryOptions = (article: number) =>
+export const demoCatalogQueryOptions = () =>
   queryOptions({
-    queryKey: ['product', article],
-    queryFn: ({ client, signal }) => loadProduct(article, client, signal),
-    // Shown instantly on the next visit, then revalidated in the background once stale.
-    meta: { persist: true },
+    queryKey: ['demo', 'catalog'],
+    queryFn: ({ signal }) => fetchDemoCatalog(signal),
+    // Static files of this deployment.
+    staleTime: Infinity,
+    retry: shouldRetryRequest,
+  });
+
+async function loadDemoProduct(article: number, client: QueryClient) {
+  const catalog = await client.query(demoCatalogQueryOptions());
+  const item = catalog.find((product) => product.article === article);
+  if (!item) {
+    throw new ProductNotFoundError(article);
+  }
+  return toDemoProduct(item);
+}
+
+export const productQueryOptions = (article: number, source: DataSource = 'wb') =>
+  queryOptions({
+    queryKey: ['product', source, article],
+    queryFn: ({ client, signal }) =>
+      source === 'demo' ? loadDemoProduct(article, client) : loadProduct(article, client, signal),
+    // WB cards are shown instantly on the next visit, then revalidated in the background once
+    // stale. Demo products are local files: nothing to gain from persisting them.
+    meta: { persist: source === 'wb' },
     // Not found and timeouts aren't retried: see shouldRetryRequest.
     retry: shouldRetryRequest,
   });

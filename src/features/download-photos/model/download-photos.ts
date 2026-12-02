@@ -40,7 +40,7 @@ export async function downloadPhotos(
     photos.map((photo) => ({
       urls: photo.originalUrls,
       // Versioned: a replaced photo keeps its URL on WB but gets a new cache entry here.
-      cacheKey: `photo:${product.article}:${product.version}:${photo.index}`,
+      cacheKey: `photo:${product.source}:${product.article}:${product.version}:${photo.index}`,
     })),
     { signal, onProgress, cache },
   );

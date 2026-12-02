@@ -2,8 +2,11 @@ import { bestEffort, createDatabaseConnection, runTransaction } from '@/shared/l
 
 import type { HistoryEntry, HistoryRecord } from '../model/types';
 
+/** Entries saved before data sources existed have no `source`: they are WB products. */
+type StoredHistoryEntry = Omit<HistoryEntry, 'source'> & { source?: HistoryEntry['source'] };
+
 type HistorySchema = {
-  entries: { key: number; value: HistoryEntry; indexes: { 'by-last-viewed': number } };
+  entries: { key: number; value: StoredHistoryEntry; indexes: { 'by-last-viewed': number } };
 };
 
 type HistoryStorageOptions = {
@@ -36,9 +39,12 @@ export function createHistoryStorage({
         const database = await getDatabase();
         if (!database) return [];
 
-        return (await database.getAllFromIndex('entries', 'by-last-viewed')).reverse();
+        const entries = await database.getAllFromIndex('entries', 'by-last-viewed');
+        return entries
+          .reverse()
+          .map(({ source = 'wb', ...entry }): HistoryEntry => ({ ...entry, source }));
       },
-      [],
+      [] as HistoryEntry[],
     );
 
   /** Adds a product or moves it to the top, refreshing its snapshot. */
@@ -58,6 +64,7 @@ export function createHistoryStorage({
           // Fields are copied explicitly so a wider object (e.g. a full product) can't leak in.
           await store.put({
             nm: snapshot.nm,
+            source: snapshot.source,
             title: snapshot.title,
             brand: snapshot.brand,
             photoCount: snapshot.photoCount,

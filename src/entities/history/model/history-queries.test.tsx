@@ -28,6 +28,7 @@ describe('history queries', () => {
     await act(() =>
       result.current.record.mutateAsync({
         nm: 42,
+        source: 'wb',
         title: 'Sneakers',
         brand: null,
         photoCount: 3,

@@ -9,6 +9,7 @@ import { HistoryPanel } from './HistoryPanel';
 
 const product = (nm: number, overrides: Partial<HistoryRecord> = {}): HistoryRecord => ({
   nm,
+  source: 'wb',
   title: `Товар ${nm}`,
   brand: null,
   photoCount: 3,

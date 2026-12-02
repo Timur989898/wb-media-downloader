@@ -112,7 +112,7 @@ export async function downloadVideo(
 
   // The playlist lists the encoded segments, so its content identifies the resulting file:
   // an unchanged video is reused without downloading, a re-uploaded one gets a new entry.
-  const cacheKey = `video:${product.article}:${await sha256Hex(text)}`;
+  const cacheKey = `video:${product.source}:${product.article}:${await sha256Hex(text)}`;
   const cached = await cache?.get(cacheKey);
   if (cached) {
     return { file: cached, fileName, quality, fromCache: true };

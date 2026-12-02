@@ -1,3 +1,5 @@
+import type { DataSource } from '@/shared/api';
+
 export type ProductPhoto = {
   /** 1-based position in the card, as on the marketplace. */
   index: number;
@@ -19,6 +21,7 @@ export type ProductVideo = {
 
 /** Marketplace-agnostic product media. The WB specifics stay in the adapter that builds it. */
 export type Product = {
+  source: DataSource;
   article: number;
   title: string | null;
   brand: string | null;
