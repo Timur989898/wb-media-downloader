@@ -22,6 +22,8 @@
 
 - Don't read `public/demo/**`, `offline-fixtures/**`, `research/**`, `dist/**`,
   `pnpm-lock.yaml` or binary fixtures. They are big, generated or sensitive.
-- Filter noisy output: `pnpm -s check 2>&1 | tail -15`.
+- Keep check output short without losing its exit code: a pipe into `tail` or `grep` reports
+  success even when the check fails. Gate on the check itself:
+  `pnpm -s check > check.log 2>&1 && git commit … ; tail -15 check.log`.
 - Decisions that matter to everyone go into AGENTS.md, with the developer's agreement, not only
   into personal memory.
