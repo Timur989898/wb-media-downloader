@@ -16,23 +16,27 @@ export function DemoModeBanner({ onOpen, onExit }: DemoModeBannerProps) {
   return (
     <Paper withBorder radius="lg" p={{ base: 'md', sm: 'lg' }}>
       <Stack gap="sm">
-        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
-          <Group gap="sm" wrap="nowrap" align="flex-start">
-            <ThemeIcon size={40} radius="md" variant="light" aria-hidden>
-              <IconFlask size={22} stroke={1.75} />
+        <Group justify="space-between" wrap="nowrap" gap="sm">
+          <Group gap="sm" wrap="nowrap">
+            <ThemeIcon size={36} radius="md" variant="light" aria-hidden>
+              <IconFlask size={20} stroke={1.75} />
             </ThemeIcon>
-            <div>
-              <Text fw={600}>Демо-режим</Text>
-              <Text size="sm" c="dimmed">
-                Товары-примеры хранятся на этом сайте, поэтому всё работает без доступа к
-                Wildberries. Фото и видео сгенерированы для демонстрации.
-              </Text>
-            </div>
+            <Text fw={600}>Демо-режим</Text>
           </Group>
-          <Button variant="subtle" color="gray" size="xs" onClick={onExit}>
+          <Button
+            variant="subtle"
+            color="gray"
+            size="xs"
+            onClick={onExit}
+            style={{ flexShrink: 0 }}
+          >
             Выйти из демо
           </Button>
         </Group>
+        <Text size="sm" c="dimmed">
+          Товары-примеры хранятся на этом сайте, поэтому всё работает без доступа к Wildberries.
+          Фото и видео сгенерированы для демонстрации.
+        </Text>
 
         <Group gap="xs">
           {catalog.data?.map((product) => (
