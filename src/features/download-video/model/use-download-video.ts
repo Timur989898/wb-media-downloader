@@ -1,20 +1,19 @@
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 
-import type { Product } from '@/entities/product';
+import {
+  loadProductVideo,
+  type Product,
+  type VideoFile,
+  type VideoLoadProgress,
+  VideoUnavailableError,
+} from '@/entities/product';
 import { isAbortError } from '@/shared/lib/async';
 import { classifyNetworkError, saveFile } from '@/shared/lib/download';
 import { formatBytes } from '@/shared/lib/format';
 import { UnsupportedPlaylistError } from '@/shared/lib/hls';
 import { mediaCache, mediaCacheQueryKey } from '@/shared/lib/media-cache';
 import { useCancellableMutation } from '@/shared/lib/query';
-
-import {
-  downloadVideo,
-  type VideoDownloadProgress,
-  type VideoFile,
-  VideoUnavailableError,
-} from './download-video';
 
 const describeError = (error: unknown) => {
   if (error instanceof VideoUnavailableError) return 'Видео нет ни в одном из качеств';
@@ -33,9 +32,9 @@ const describeError = (error: unknown) => {
 export function useDownloadVideo() {
   const queryClient = useQueryClient();
 
-  return useCancellableMutation<{ product: Product }, VideoFile, VideoDownloadProgress>({
+  return useCancellableMutation<{ product: Product }, VideoFile, VideoLoadProgress>({
     mutationFn: async ({ product }, { signal, onProgress }) => {
-      const video = await downloadVideo(product, { signal, onProgress, cache: mediaCache });
+      const video = await loadProductVideo(product, { signal, onProgress, cache: mediaCache });
       saveFile(video.file, video.fileName);
       return video;
     },

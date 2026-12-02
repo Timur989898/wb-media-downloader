@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 
-import type { Product } from '@/entities/product';
 import type { BlobStore } from '@/shared/lib/download';
 import { mockFetch, streamedResponse } from '@/shared/lib/test';
 
-import { downloadVideo, VideoUnavailableError } from './download-video';
+import type { Product } from './types';
+import { getVideoInfo, loadProductVideo, VideoUnavailableError } from './video';
 
 const HLS = 'https://videonme-basket-10.wbbasket.ru/vol114/part60417/604174866/hls';
 
@@ -51,12 +51,12 @@ const serveVideo = (playlist = tsPlaylist) =>
     return streamedResponse([`[${url.split('/').pop() ?? ''}]`]);
   });
 
-describe('downloadVideo', () => {
+describe('loadProductVideo', () => {
   it('downloads the best available quality and remuxes the segments in order', async () => {
     serveVideo();
     const phases: string[] = [];
 
-    const video = await downloadVideo(product(), {
+    const video = await loadProductVideo(product(), {
       remux: fakeRemux,
       onProgress: (progress) => phases.push(progress.phase),
     });
@@ -81,7 +81,7 @@ describe('downloadVideo', () => {
       return streamedResponse(['x']);
     });
 
-    const video = await downloadVideo(product(), { remux: fakeRemux });
+    const video = await loadProductVideo(product(), { remux: fakeRemux });
 
     expect(video.quality).toBe('1080p');
   });
@@ -90,14 +90,14 @@ describe('downloadVideo', () => {
     const cache = memoryStore();
     const fetchMock = serveVideo();
 
-    await downloadVideo(product(), { remux: fakeRemux, cache });
-    const again = await downloadVideo(product(), { remux: fakeRemux, cache });
+    await loadProductVideo(product(), { remux: fakeRemux, cache });
+    const again = await loadProductVideo(product(), { remux: fakeRemux, cache });
 
     expect(again.fromCache).toBe(true);
     expect(fetchMock.requestedUrls().filter((url) => url.endsWith('.ts'))).toHaveLength(2);
 
     serveVideo(tsPlaylist.replace('2.ts', '2-reuploaded.ts'));
-    const reuploaded = await downloadVideo(product(), { remux: fakeRemux, cache });
+    const reuploaded = await loadProductVideo(product(), { remux: fakeRemux, cache });
     expect(reuploaded.fromCache).toBe(false);
   });
 
@@ -107,7 +107,7 @@ describe('downloadVideo', () => {
     );
     fakeRemux.mockClear();
 
-    const video = await downloadVideo(product(), { remux: fakeRemux });
+    const video = await loadProductVideo(product(), { remux: fakeRemux });
 
     await expect(video.file.text()).resolves.toBe('[init.mp4][a.m4s]');
     expect(fakeRemux).not.toHaveBeenCalled();
@@ -119,7 +119,7 @@ describe('downloadVideo', () => {
       return url.endsWith('2.ts') ? new Response(null, { status: 404 }) : streamedResponse(['x']);
     });
 
-    await expect(downloadVideo(product(), { remux: fakeRemux })).rejects.toMatchObject({
+    await expect(loadProductVideo(product(), { remux: fakeRemux })).rejects.toMatchObject({
       name: 'HttpError',
       status: 404,
     });
@@ -128,9 +128,18 @@ describe('downloadVideo', () => {
   it('reports a missing video clearly', async () => {
     mockFetch(() => new Response(null, { status: 404 }));
 
-    await expect(downloadVideo(product(null))).rejects.toBeInstanceOf(VideoUnavailableError);
-    await expect(downloadVideo(product(), { remux: fakeRemux })).rejects.toBeInstanceOf(
+    await expect(loadProductVideo(product(null))).rejects.toBeInstanceOf(VideoUnavailableError);
+    await expect(loadProductVideo(product(), { remux: fakeRemux })).rejects.toBeInstanceOf(
       VideoUnavailableError,
     );
+  });
+});
+
+describe('getVideoInfo', () => {
+  it('reads the best available quality and the length from the playlist alone', async () => {
+    const fetchMock = serveVideo();
+
+    await expect(getVideoInfo(product())).resolves.toEqual({ quality: '1080p', duration: 6 });
+    expect(fetchMock.requestedUrls().some((url) => url.endsWith('.ts'))).toBe(false);
   });
 });

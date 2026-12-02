@@ -2,9 +2,9 @@ import { ActionIcon, Button, Group, Modal, Stack, Text } from '@mantine/core';
 import { IconDownload, IconPhotoOff, IconRefresh, IconVideo } from '@tabler/icons-react';
 
 import { PhotosDownloadStatus, useDownloadPhotos } from '@/features/download-photos';
-import { useDownloadVideo, VideoDownloadStatus } from '@/features/download-video';
+import { useDownloadVideo } from '@/features/download-video';
 import { PhotoGrid, SelectAllCheckbox, usePhotoSelection } from '@/features/select-photos';
-import type { Product } from '@/entities/product';
+import { type Product, VideoLoadStatus } from '@/entities/product';
 import { formatDateTime, formatRelativeTime } from '@/shared/lib/format';
 import { useNow } from '@/shared/lib/time';
 
@@ -116,7 +116,7 @@ export function ProductMedia({
           />
         )}
         {videoDownload.isPending && (
-          <VideoDownloadStatus progress={videoDownload.progress} onCancel={videoDownload.cancel} />
+          <VideoLoadStatus progress={videoDownload.progress} onCancel={videoDownload.cancel} />
         )}
       </Modal.Header>
 

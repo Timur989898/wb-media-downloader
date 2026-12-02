@@ -1,14 +1,14 @@
 import { formatBytes } from '@/shared/lib/format';
 import { TaskProgress } from '@/shared/ui';
 
-import type { VideoDownloadProgress } from '../model/download-video';
+import type { VideoLoadProgress } from '../model/video';
 
-type VideoDownloadStatusProps = {
-  progress: VideoDownloadProgress | null;
+type VideoLoadStatusProps = {
+  progress: VideoLoadProgress | null;
   onCancel: () => void;
 };
 
-const describe = (progress: VideoDownloadProgress | null) => {
+const describe = (progress: VideoLoadProgress | null) => {
   switch (progress?.phase) {
     case 'downloading':
       return {
@@ -23,7 +23,8 @@ const describe = (progress: VideoDownloadProgress | null) => {
   }
 };
 
-export function VideoDownloadStatus({ progress, onCancel }: VideoDownloadStatusProps) {
+/** Progress of loading the product video: quality lookup, bytes, MP4 assembly. */
+export function VideoLoadStatus({ progress, onCancel }: VideoLoadStatusProps) {
   const { label, value } = describe(progress);
   return <TaskProgress label={label} value={value} onCancel={onCancel} />;
 }

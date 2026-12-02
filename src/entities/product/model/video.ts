@@ -1,4 +1,3 @@
-import type { Product, ProductVideoSource } from '@/entities/product';
 import { retry } from '@/shared/lib/async';
 import {
   assertNotHtmlPage,
@@ -17,7 +16,9 @@ import {
   UnsupportedPlaylistError,
 } from '@/shared/lib/hls';
 
-export type VideoDownloadProgress =
+import type { Product, ProductVideoSource } from './types';
+
+export type VideoLoadProgress =
   | { phase: 'preparing' }
   | { phase: 'downloading'; fraction: number; loadedBytes: number }
   | { phase: 'processing' };
@@ -33,9 +34,9 @@ export type VideoFile = {
   fromCache: boolean;
 };
 
-type DownloadVideoOptions = {
+type LoadVideoOptions = {
   signal?: AbortSignal | undefined;
-  onProgress?: ((progress: VideoDownloadProgress) => void) | undefined;
+  onProgress?: ((progress: VideoLoadProgress) => void) | undefined;
   cache?: BlobStore | undefined;
   /** MPEG-TS → MP4; injectable because workers aren't available in tests. */
   remux?: (segments: ArrayBuffer[], signal?: AbortSignal) => Promise<Blob>;
@@ -95,10 +96,25 @@ const segmentUrls = (playlist: MediaPlaylist) => [
   ...playlist.segments.map((segment) => segment.url),
 ];
 
-/** Downloads the product video in the best available quality as a single MP4 file. */
-export async function downloadVideo(
+export type VideoInfo = {
+  quality: string;
+  /** Seconds. */
+  duration: number;
+};
+
+/** Quality and length of the product video, from its playlist alone (a few hundred bytes). */
+export async function getVideoInfo(product: Product, signal?: AbortSignal): Promise<VideoInfo> {
+  if (!product.video) {
+    throw new VideoUnavailableError('The product has no video');
+  }
+  const { playlist, quality } = await resolvePlaylist(product.video.sources, signal);
+  return { quality, duration: playlist.duration };
+}
+
+/** Loads the product video in the best available quality as a single MP4 file. */
+export async function loadProductVideo(
   product: Product,
-  { signal, onProgress, cache, remux = remuxTsToMp4InWorker }: DownloadVideoOptions = {},
+  { signal, onProgress, cache, remux = remuxTsToMp4InWorker }: LoadVideoOptions = {},
 ): Promise<VideoFile> {
   if (!product.video) {
     throw new VideoUnavailableError('The product has no video');
