@@ -50,6 +50,19 @@ describe('SearchForm', () => {
     expect(input).toHaveValue('604174866');
   });
 
+  it("opens a product from the text WB's share button copies", async () => {
+    const user = userEvent.setup();
+    const { onSubmit, input } = renderForm();
+
+    await user.click(input);
+    await user.paste(
+      'WrapTwo Электрическая зубная щетка\nhttps://www.wildberries.ru/catalog/1805739766/detail.aspx?size=3117146891',
+    );
+
+    expect(onSubmit).toHaveBeenCalledWith(1805739766);
+    expect(input).toHaveValue('1805739766');
+  });
+
   it('does not auto-submit a paste into the middle of existing text', async () => {
     const user = userEvent.setup();
     const { onSubmit, input } = renderForm();

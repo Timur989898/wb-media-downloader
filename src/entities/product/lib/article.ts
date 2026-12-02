@@ -5,7 +5,9 @@ const MAX_ARTICLE_DIGITS = 12;
 
 /**
  * Extracts a WB article (`nm`) from user input: a bare number (spaces allowed, as copied
- * from some UIs) or a product link, with or without the protocol. Returns `null` otherwise.
+ * from some UIs), a product link with or without the protocol, or text containing such a
+ * link, like WB's "share" button copies ("<product title>\n<link>"). Numbers inside free
+ * text are not guessed at. Returns `null` when there's no article.
  */
 export function parseArticle(input: string): number | null {
   const value = input.trim();
@@ -14,7 +16,15 @@ export function parseArticle(input: string): number | null {
   const digits = value.replace(/\s+/g, '');
   if (/^\d+$/.test(digits)) return toArticle(digits);
 
-  const url = parseUrl(value);
+  for (const word of value.split(/\s+/)) {
+    const article = articleFromLink(word);
+    if (article !== null) return article;
+  }
+  return null;
+}
+
+function articleFromLink(text: string) {
+  const url = parseUrl(text);
   if (!url || !WB_HOST.test(url.hostname)) return null;
 
   const id = CATALOG_PATH.exec(url.pathname)?.[1];
