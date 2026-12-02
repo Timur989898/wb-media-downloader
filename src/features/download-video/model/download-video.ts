@@ -1,6 +1,7 @@
 import type { Product, ProductVideoSource } from '@/entities/product';
 import { retry } from '@/shared/lib/async';
 import {
+  assertNotHtmlPage,
   type BlobStore,
   downloadFiles,
   fetchWithTimeout,
@@ -48,6 +49,7 @@ async function fetchText(url: string, signal?: AbortSignal) {
     cache: 'no-cache',
   });
   if (!response.ok) throw new HttpError(response.status, url);
+  assertNotHtmlPage(response, url);
   return response.text();
 }
 

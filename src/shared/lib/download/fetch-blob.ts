@@ -1,4 +1,4 @@
-import { HttpError } from './errors';
+import { assertNotHtmlPage, HttpError } from './errors';
 
 type FetchBlobOptions = {
   signal?: AbortSignal | undefined;
@@ -33,6 +33,7 @@ export async function fetchBlob(
     if (!response.ok) {
       throw new HttpError(response.status, url);
     }
+    assertNotHtmlPage(response, url);
     if (!response.body) {
       return await response.blob();
     }

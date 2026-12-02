@@ -77,6 +77,15 @@ describe('fetchBlob', () => {
     expect(onProgress).toHaveBeenCalledWith(11, null);
   });
 
+  it('treats an HTML page instead of the file as missing (SPA fallback of static hosts)', async () => {
+    mockFetch(() => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }));
+
+    await expect(fetchBlob('https://stand/demo/1/images/hq/2.webp')).rejects.toMatchObject({
+      name: 'HttpError',
+      status: 404,
+    });
+  });
+
   it('passes the abort signal to fetch', async () => {
     const fetchMock = mockFetch(() => streamedResponse(['x']));
     const controller = new AbortController();

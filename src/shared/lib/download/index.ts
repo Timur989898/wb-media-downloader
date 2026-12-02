@@ -1,5 +1,6 @@
 export { type BlobStore, downloadFiles, type DownloadTask } from './download-files';
 export {
+  assertNotHtmlPage,
   classifyNetworkError,
   HttpError,
   isRetryableError,

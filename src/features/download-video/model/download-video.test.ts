@@ -72,6 +72,20 @@ describe('downloadVideo', () => {
     expect(phases.at(-1)).toBe('processing');
   });
 
+  it('treats an HTML page instead of a playlist as a missing quality', async () => {
+    mockFetch((url) => {
+      if (url.includes('/1440p/')) {
+        return new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } });
+      }
+      if (url.endsWith('index.m3u8')) return new Response(tsPlaylist);
+      return streamedResponse(['x']);
+    });
+
+    const video = await downloadVideo(product(), { remux: fakeRemux });
+
+    expect(video.quality).toBe('1080p');
+  });
+
   it('reuses the cached file while the playlist is unchanged, refetching after it changes', async () => {
     const cache = memoryStore();
     const fetchMock = serveVideo();

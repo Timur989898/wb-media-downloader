@@ -12,6 +12,17 @@ export class HttpError extends Error {
   }
 }
 
+/**
+ * A media or playlist request answered with an HTML page: an error page, or the SPA fallback of
+ * a static host serving index.html for any unknown path with status 200. Either way the file is
+ * missing, so callers get a 404 and their fallbacks (another size, quality) kick in.
+ */
+export function assertNotHtmlPage(response: Response, url: string) {
+  if (response.headers.get('content-type')?.includes('text/html')) {
+    throw new HttpError(404, url);
+  }
+}
+
 /** A request that gave up waiting (see fetchWithTimeout and the stall timeout of fetchBlob). */
 export const isTimeoutError = (error: unknown) =>
   typeof error === 'object' && error !== null && 'name' in error && error.name === 'TimeoutError';
