@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { BlobStore } from '@/shared/lib/download';
-import { mockFetch, streamedResponse } from '@/shared/lib/test';
+import { fragmentedMp4Sample, mockFetch, mp4BoxTypes, streamedResponse } from '@/shared/lib/test';
 
 import type { Product } from './types';
 import { getVideoInfo, loadProductVideo, VideoUnavailableError } from './video';
@@ -101,15 +101,26 @@ describe('loadProductVideo', () => {
     expect(reuploaded.fromCache).toBe(false);
   });
 
-  it('assembles fMP4 streams without remuxing', async () => {
-    serveVideo(
-      ['#EXTM3U', '#EXT-X-MAP:URI="init.mp4"', '#EXTINF:4,', 'a.m4s', '#EXT-X-ENDLIST'].join('\n'),
-    );
+  it('assembles fMP4 streams into a regular MP4 without remuxing', async () => {
+    const { init, fragment } = fragmentedMp4Sample();
+    mockFetch((url) => {
+      if (url.includes('/1440p/')) return new Response(null, { status: 404 });
+      if (url.endsWith('index.m3u8')) {
+        return new Response(
+          ['#EXTM3U', '#EXT-X-MAP:URI="init.mp4"', '#EXTINF:4,', 'a.m4s', '#EXT-X-ENDLIST'].join(
+            '\n',
+          ),
+        );
+      }
+      return streamedResponse([url.endsWith('init.mp4') ? init : fragment]);
+    });
     fakeRemux.mockClear();
 
     const video = await loadProductVideo(product(), { remux: fakeRemux });
 
-    await expect(video.file.text()).resolves.toBe('[init.mp4][a.m4s]');
+    const bytes = new Uint8Array(await video.file.arrayBuffer());
+    expect(mp4BoxTypes(bytes)).toEqual(['ftyp', 'moov', 'mdat']);
+    expect(video.file.type).toBe('video/mp4');
     expect(fakeRemux).not.toHaveBeenCalled();
   });
 

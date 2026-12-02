@@ -10,6 +10,7 @@ import {
 } from '@/shared/lib/download';
 import { hashString } from '@/shared/lib/hash';
 import {
+  flattenFragmentedMp4,
   type MediaPlaylist,
   parsePlaylist,
   remuxTsToMp4InWorker,
@@ -111,6 +112,22 @@ export async function getVideoInfo(product: Product, signal?: AbortSignal): Prom
   return { quality, duration: playlist.duration };
 }
 
+/**
+ * Part of the cache key, bumped when the assembled file changes for the same segments.
+ * 2: a regular MP4 instead of a fragmented one, which Safari showed as a day long.
+ */
+const VIDEO_FILE_FORMAT = 2;
+
+const concatBuffers = (buffers: readonly ArrayBuffer[]) => {
+  const result = new Uint8Array(buffers.reduce((size, buffer) => size + buffer.byteLength, 0));
+  let offset = 0;
+  for (const buffer of buffers) {
+    result.set(new Uint8Array(buffer), offset);
+    offset += buffer.byteLength;
+  }
+  return result;
+};
+
 /** Loads the product video in the best available quality as a single MP4 file. */
 export async function loadProductVideo(
   product: Product,
@@ -126,7 +143,7 @@ export async function loadProductVideo(
 
   // The playlist lists the encoded segments, so its content identifies the resulting file:
   // an unchanged video is reused without downloading, a re-uploaded one gets a new entry.
-  const cacheKey = `video:${product.source}:${product.article}:${hashString(text)}`;
+  const cacheKey = `video:${VIDEO_FILE_FORMAT}:${product.source}:${product.article}:${hashString(text)}`;
   const cached = await cache?.get(cacheKey);
   if (cached) {
     return { file: cached, fileName, quality, fromCache: true };
@@ -150,10 +167,12 @@ export async function loadProductVideo(
   });
 
   onProgress?.({ phase: 'processing' });
+  const buffers = await Promise.all(parts.map((part) => part.arrayBuffer()));
   const file = playlist.initSegmentUrl
-    ? // fMP4 segments are already MP4 fragments: the init segment plus them is the file.
-      new Blob(parts, { type: 'video/mp4' })
-    : await remux(await Promise.all(parts.map((part) => part.arrayBuffer())), signal);
+    ? // fMP4 segments are already MP4 fragments: the init segment plus them only need
+      // flattening, which is cheap enough for the main thread.
+      new Blob([flattenFragmentedMp4(concatBuffers(buffers))], { type: 'video/mp4' })
+    : await remux(buffers, signal);
 
   await cache?.set(cacheKey, file);
   return { file, fileName, quality, fromCache: false };

@@ -3,7 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Product } from '@/entities/product';
-import { mockFetch, renderWithProviders, streamedResponse } from '@/shared/lib/test';
+import {
+  fragmentedMp4Sample,
+  mockFetch,
+  renderWithProviders,
+  streamedResponse,
+} from '@/shared/lib/test';
 
 import { VideoPreview } from './VideoPreview';
 
@@ -38,6 +43,7 @@ const playlist = [
   'a.m4s',
   '#EXT-X-ENDLIST',
 ].join('\n');
+const { init, fragment } = fragmentedMp4Sample();
 
 describe('VideoPreview', () => {
   beforeEach(() => {
@@ -54,7 +60,7 @@ describe('VideoPreview', () => {
     mockFetch((url) => {
       if (url.includes('/1440p/')) return new Response(null, { status: 404 });
       if (url.endsWith('index.m3u8')) return new Response(playlist);
-      return streamedResponse(['bytes']);
+      return streamedResponse([url.endsWith('init.mp4') ? init : fragment]);
     });
     const { container } = renderWithProviders(<VideoPreview product={product} />);
 
