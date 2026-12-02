@@ -80,6 +80,19 @@ describe('SearchForm', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it('keeps space for the hint, so showing it does not move the page', async () => {
+    const user = userEvent.setup();
+    const { input, submitButton } = renderForm();
+    const hint = screen.getByText((_, element) => element?.getAttribute('aria-live') === 'polite');
+    // A no-break space keeps one line of height while there's nothing to say.
+    expect(hint.textContent).toBe('\u00a0');
+
+    await user.click(submitButton);
+
+    expect(hint).toHaveTextContent('Введите артикул или ссылку на товар');
+    expect(input).toHaveAccessibleDescription('Введите артикул или ссылку на товар');
+  });
+
   it('shows the article that is currently open', () => {
     const { input } = renderForm(592995535);
 

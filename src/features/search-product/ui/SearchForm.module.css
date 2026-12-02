@@ -4,9 +4,15 @@
   align-items: flex-start;
 }
 
-.input {
+.field {
   flex: 1;
   min-width: 0;
+}
+
+.hint {
+  margin-top: 4px;
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-error);
 }
 
 @media (max-width: $mantine-breakpoint-xs) {

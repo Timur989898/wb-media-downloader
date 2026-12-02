@@ -52,7 +52,7 @@ export function SearchForm({ defaultArticle, onSubmit }: SearchFormProps) {
   return (
     <form onSubmit={handleSubmit} noValidate className={classes.row}>
       <TextInput
-        className={classes.input}
+        className={classes.field}
         size="md"
         value={value}
         onChange={(event) => {
@@ -60,7 +60,14 @@ export function SearchForm({ defaultArticle, onSubmit }: SearchFormProps) {
           setError(null);
         }}
         onPaste={handlePaste}
-        error={error}
+        // The message goes into the description slot under the input, which is always rendered
+        // (a no-break space when empty): showing a hint doesn't make the page below jump, and
+        // Mantine links it to the input via aria-describedby.
+        error={error !== null}
+        description={error ?? '\u00a0'}
+        inputWrapperOrder={['label', 'input', 'description', 'error']}
+        classNames={{ description: classes.hint }}
+        descriptionProps={{ 'aria-live': 'polite' }}
         aria-label="Артикул или ссылка на товар"
         placeholder="Артикул или ссылка на товар"
         leftSection={<IconSearch size={18} stroke={1.75} />}
