@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Button, Group, Modal, SimpleGrid, Skeleton, Stack, Text, ThemeIcon } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { IconAlertTriangle, IconSearchOff, IconWorldOff } from '@tabler/icons-react';
+import { IconAlertTriangle, IconPackageOff, IconWorldOff } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 
 import { WB_UNAVAILABLE_TEXT, WB_UNAVAILABLE_TITLE } from '@/features/wb-availability';
@@ -212,7 +212,7 @@ function ErrorState({ article, source, kind, onRetry, onClose, onOpenDemo }: Err
   return kind === 'not-found' ? (
     <MessageState
       title={`Артикул ${article}`}
-      icon={<IconSearchOff size={28} />}
+      icon={<IconPackageOff size={28} stroke={1.75} />}
       color="gray"
       heading="Товар не найден"
       text={
