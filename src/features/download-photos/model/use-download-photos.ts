@@ -1,6 +1,8 @@
+import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 
 import type { Product, ProductPhoto } from '@/entities/product';
+import { isAbortError } from '@/shared/lib/async';
 import { type DownloadProgress, saveFile } from '@/shared/lib/download';
 import { mediaCache, mediaCacheQueryKey } from '@/shared/lib/media-cache';
 import { useCancellableMutation } from '@/shared/lib/query';
@@ -22,6 +24,29 @@ export function useDownloadPhotos() {
       });
       saveFile(archive.zip, archive.fileName);
       return archive;
+    },
+    onSuccess: ({ savedCount, failedIndexes }) => {
+      if (failedIndexes.length === 0) {
+        notifications.show({
+          color: 'teal',
+          title: 'Архив сохранён',
+          message: `${savedCount} фото`,
+        });
+      } else {
+        notifications.show({
+          color: 'yellow',
+          title: `Сохранено ${savedCount} из ${savedCount + failedIndexes.length} фото`,
+          message: `Не удалось скачать: ${failedIndexes.join(', ')}`,
+        });
+      }
+    },
+    onError: (error) => {
+      if (isAbortError(error)) return;
+      notifications.show({
+        color: 'red',
+        title: 'Не удалось скачать фото',
+        message: 'Проверьте соединение и попробуйте ещё раз',
+      });
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: mediaCacheQueryKey }),
   });

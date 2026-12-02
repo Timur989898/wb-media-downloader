@@ -5,3 +5,4 @@ export {
   VideoUnavailableError,
 } from './model/download-video';
 export { useDownloadVideo } from './model/use-download-video';
+export { VideoDownloadStatus } from './ui/VideoDownloadStatus';

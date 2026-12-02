@@ -10,6 +10,8 @@ export type CancellableTaskContext<TProgress> = {
 
 type Options<TVariables, TData, TProgress> = {
   mutationFn: (variables: TVariables, context: CancellableTaskContext<TProgress>) => Promise<TData>;
+  onSuccess?: (data: TData) => unknown;
+  onError?: (error: Error) => unknown;
   onSettled?: () => unknown;
 };
 
@@ -20,6 +22,8 @@ type Options<TVariables, TData, TProgress> = {
  */
 export function useCancellableMutation<TVariables, TData, TProgress>({
   mutationFn,
+  onSuccess,
+  onError,
   onSettled,
 }: Options<TVariables, TData, TProgress>) {
   const controllerRef = useRef<AbortController | null>(null);
@@ -40,6 +44,8 @@ export function useCancellableMutation<TVariables, TData, TProgress>({
       setProgress(null);
       return mutationFn(variables, { signal: controller.signal, onProgress: setProgress });
     },
+    onSuccess: (data) => onSuccess?.(data),
+    onError: (error) => onError?.(error),
     onSettled: () => {
       controllerRef.current = null;
       return onSettled?.();
