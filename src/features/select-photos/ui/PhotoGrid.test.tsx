@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -60,6 +60,18 @@ describe('PhotoGrid with SelectAllCheckbox', () => {
       false,
       true,
     ]);
+  });
+
+  it('shows a placeholder for a missing thumbnail and keeps the photo selectable', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithProviders(<Harness />);
+    const [, secondImage] = container.querySelectorAll('img');
+
+    fireEvent.error(secondImage!);
+
+    expect(screen.getByText('Нет превью')).toBeInTheDocument();
+    await user.click(photo(2));
+    expect(photo(2)).not.toBeChecked();
   });
 
   it('clears and restores the whole selection', async () => {

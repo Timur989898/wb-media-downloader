@@ -47,6 +47,15 @@
   }
 }
 
+.placeholder {
+  height: 100%;
+  color: var(--mantine-color-dimmed);
+
+  .tile:not([data-selected]) & {
+    opacity: 0.45;
+  }
+}
+
 .indicator {
   position: absolute;
   top: 8px;
